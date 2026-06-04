@@ -206,4 +206,73 @@ El cliente Rails (`estimator-web/`) se adaptó al flujo conversacional con un nu
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico) y de la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss).
+---
+
+## Sesión 7 — Embedding pipeline (pre-ejercicio)
+
+El módulo `app/embedding_pipeline/` convierte presupuestos históricos en vectores de texto usando `text-embedding-3-small`. El producto de este ejercicio no persiste en ninguna base de datos vectorial; los vectores se generan en memoria y se devuelven por HTTP. La persistencia vectorial entra en la Sesión 08 (PostgreSQL + pgvector).
+
+### Estrategia de chunking
+
+Un componente del presupuesto = un chunk. El texto de cada chunk combina el contexto del presupuesto padre (resumen del proyecto, sector, tecnología, año) con los detalles del componente. Esto es un *contextual chunk header*: sin él, un componente "Authentication backend" perdería la pista de a qué cliente y sector pertenece.
+
+### Endpoint
+
+```
+POST /embeddings/ingest
+```
+
+Acepta una lista de presupuestos en formato JSON y devuelve los chunks vectorizados más estadísticas de coste:
+
+```bash
+curl -X POST http://localhost:8000/embeddings/ingest \
+  -H "Content-Type: application/json" \
+  -d @data/budgets_sample.json_wrapped
+```
+
+O directamente desde Swagger UI en `/docs` → sección **embeddings**.
+
+Datos de muestra en `data/budgets_sample.json` (15 presupuestos, sectores variados).
+
+### Script de comparación semántica
+
+El script `scripts/compare.py` toma dos textos y devuelve su similitud coseno calculada a mano (sin numpy ni scikit-learn).
+
+**Dentro del contenedor:**
+
+```bash
+docker compose exec estimator python scripts/compare.py \
+  --text-a "OAuth 2.0 authentication backend with JWT tokens for fintech mobile app" \
+  --text-b "Authorization service using JSON Web Tokens for a banking application"
+```
+
+**Fuera del contenedor** (desde `estimator/`):
+
+```bash
+# Con la OPENAI_API_KEY en el entorno o en .env:
+uv run python scripts/compare.py \
+  --text-a "OAuth 2.0 authentication backend with JWT tokens for fintech mobile app" \
+  --text-b "Authorization service using JSON Web Tokens for a banking application"
+```
+
+Salida esperada:
+
+```
+Text A: OAuth 2.0 authentication backend with JWT tokens for fintech mobile app
+Text B: Authorization service using JSON Web Tokens for a banking application
+Cosine similarity: 0.5957
+```
+
+Resultados del sanity check con tres parejas de prueba disponibles en `app/embedding_pipeline/SANITY_CHECK.md`.
+
+### Dependencias nuevas (Sesión 7)
+
+| Paquete | Uso |
+|---|---|
+| `tiktoken>=0.7.0` | Contar tokens antes de llamar a la API de embeddings |
+
+`openai>=1.0` ya era dependencia desde la Sesión 01.
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss) y la Sesión 07 (embedding pipeline, búsqueda semántica).

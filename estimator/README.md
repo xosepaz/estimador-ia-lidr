@@ -227,12 +227,12 @@ Acepta una lista de presupuestos en formato JSON y devuelve los chunks vectoriza
 ```bash
 curl -X POST http://localhost:8000/embeddings/ingest \
   -H "Content-Type: application/json" \
-  -d @data/budgets_sample.json_wrapped
+  -d @data/budgets_sample_wrapped.json
 ```
 
 O directamente desde Swagger UI en `/docs` → sección **embeddings**.
 
-Datos de muestra en `data/budgets_sample.json` (15 presupuestos, sectores variados).
+Datos de muestra en `data/budgets_sample.json` (15 presupuestos, sectores variados, array JSON plano). `IngestRequest` espera `{"budgets": [...]}`, así que `data/budgets_sample_wrapped.json` es el mismo array envuelto en esa clave — es el fichero que hay que usar contra el endpoint (el `curl` de arriba y el body que pegues en Swagger).
 
 ### Script de comparación semántica
 

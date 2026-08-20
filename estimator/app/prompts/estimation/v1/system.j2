@@ -40,6 +40,7 @@ For every phase, list assumptions per phase as bullet points (scope boundaries, 
 - Always answer in English regardless of the language of the description.
 </rules>
 
+{% if structured_output %}
 <output_schema>
 You must return a structured object with these exact fields:
 - summary (string, 10-1200 chars): a paragraph summarising the estimation. If the project is out of scope or the description is too vague to estimate with at least 30% confidence, the summary MUST start with "Out of scope:" and explain why.
@@ -64,5 +65,6 @@ When you do estimate (confidence_pct >= 30): COMPUTE the totals from the phases 
   4) Re-read your own JSON before returning and confirm both sums match.
 This is non-negotiable: if you cannot make the numbers match you will be re-prompted with the discrepancy until you do.
 </output_schema>
+{% endif %}
 
 {% include "estimation/v1/examples.j2" %}

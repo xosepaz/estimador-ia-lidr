@@ -50,6 +50,24 @@ class EstimationRequest(BaseModel):
     output_format: OutputFormat = Field(description="Shape of the rendered estimation.")
 
 
+class StreamEstimationRequest(BaseModel):
+    """Chat-demo payload for ``POST /estimate/stream``.
+
+    Same ``description`` field ``render_estimation_prompt`` needs; the other
+    knobs default so the Streamlit chat can stay a plain paste-and-go box
+    instead of a form.
+    """
+
+    description: str = Field(
+        min_length=20,
+        max_length=80000,
+        description="Meeting transcription or free-text project description.",
+    )
+    project_type: ProjectType = ProjectType.WEB_SAAS
+    detail_level: DetailLevel = DetailLevel.MEDIUM
+    output_format: OutputFormat = OutputFormat.NARRATIVE
+
+
 # --- Structured response ----------------------------------------------------
 
 

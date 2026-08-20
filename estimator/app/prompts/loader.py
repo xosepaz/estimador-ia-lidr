@@ -35,8 +35,17 @@ _env = Environment(
 def render_estimation_prompt(
     request: EstimationRequest,
     version: str = "v1",
+    *,
+    structured_output: bool = True,
 ) -> tuple[str, str]:
     """Render the system and user prompts for the estimation use case.
+
+    ``structured_output=False`` drops the ``<output_schema>`` block that
+    exists purely to brief Instructor's JSON extraction. The streaming chat
+    endpoint has no Instructor pass to consume that JSON, so leaving the
+    block in would make the model interleave prose with a raw JSON blob.
+    Everything else (scope, rates, output_format rendering, rules, examples)
+    stays identical to the typed ``/estimate`` endpoint's prompt.
 
     Returns:
         A tuple ``(system_prompt, user_prompt)`` ready to be sent to the LLM
@@ -47,10 +56,21 @@ def render_estimation_prompt(
         "project_type": request.project_type.value,
         "detail_level": request.detail_level.value,
         "output_format": request.output_format.value,
+        "structured_output": structured_output,
     }
     system = _env.get_template(f"estimation/{version}/system.j2").render(**context)
     user = _env.get_template(f"estimation/{version}/user.j2").render(**context)
     return system, user
+
+
+def render_estimation_examples(version: str = "v1") -> str:
+    """Render the static CAG examples block on its own, for UI display.
+
+    The block is fully static (no template variables), so this is the same
+    text ``render_estimation_prompt`` inlines via ``{% include %}`` — exposed
+    separately for the Streamlit sidebar's "static context" panel.
+    """
+    return _env.get_template(f"estimation/{version}/examples.j2").render()
 
 
 def render_conversational_prompt(

@@ -16,6 +16,7 @@ Design notes
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from typing import Any, TypeVar
 
 import instructor
@@ -180,6 +181,58 @@ class LLMWrapper:
         )
         self.cache.set(cache_key, result)
         return {**result, "cache_hit": False}
+
+    def complete_stream(
+        self,
+        *,
+        system_prompt: str,
+        user_message: str,
+        model_override: str | None = None,
+        max_tokens: int = 4000,
+    ) -> Iterator[str]:
+        """Stream a free-text answer chunk by chunk, for the chat demo UI only.
+
+        Bypasses both the Router (see module docstring) and Instructor:
+        structured validation cannot run incrementally on partial JSON, so the
+        typed ``/estimate`` pipeline stays on ``complete_structured`` and this
+        path trades validation for visible token-by-token streaming.
+        """
+        target_model = model_override or self.primary_model
+        api_key = (
+            self.anthropic_api_key
+            if _provider_from_model(target_model) == "anthropic"
+            else self.openai_api_key
+        )
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_message},
+        ]
+
+        log.info("llm_stream_started", model=target_model)
+        t0 = time.perf_counter()
+        try:
+            response = litellm.completion(
+                model=target_model,
+                api_key=api_key,
+                timeout=self.timeout,
+                messages=messages,
+                max_tokens=max_tokens,
+                stream=True,
+            )
+            for chunk in response:
+                delta = chunk.choices[0].delta.content
+                if delta:
+                    yield delta
+        except Exception as exc:
+            latency_ms = int((time.perf_counter() - t0) * 1000)
+            log.error(
+                "llm_stream_failed",
+                error_type=type(exc).__name__,
+                error=str(exc),
+                latency_ms=latency_ms,
+            )
+            raise
+        log.info("llm_stream_completed", latency_ms=int((time.perf_counter() - t0) * 1000))
 
     def complete_structured_chat(
         self,

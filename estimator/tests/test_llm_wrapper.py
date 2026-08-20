@@ -127,12 +127,15 @@ def test_thinking_budget_pads_max_tokens_when_anthropic_override(wrapper: LLMWra
 
 
 def test_complete_stream_yields_chunks_and_caches(wrapper: LLMWrapper) -> None:
+    # ``stream=True`` always bypasses the Router by design (see _dispatch's
+    # docstring), going straight to ``litellm.completion`` — that's the call
+    # to mock here, not ``wrapper.router.completion``.
     chunks = [
         SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="Hello "))]),
         SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="world"))]),
         SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=None))]),
     ]
-    with patch.object(wrapper.router, "completion", return_value=iter(chunks)):
+    with patch("app.services.llm_wrapper.litellm.completion", return_value=iter(chunks)):
         emitted = list(
             wrapper.complete_stream(
                 system_prompt="sys",
@@ -144,7 +147,7 @@ def test_complete_stream_yields_chunks_and_caches(wrapper: LLMWrapper) -> None:
     assert "".join(emitted) == "Hello world"
 
     # Now the same request hits the cache and replays the full text as one chunk.
-    with patch.object(wrapper.router, "completion") as router_call:
+    with patch("app.services.llm_wrapper.litellm.completion") as direct_call:
         replayed = list(
             wrapper.complete_stream(
                 system_prompt="sys",
@@ -153,5 +156,5 @@ def test_complete_stream_yields_chunks_and_caches(wrapper: LLMWrapper) -> None:
                 max_tokens=4000,
             )
         )
-    assert router_call.call_count == 0
+    assert direct_call.call_count == 0
     assert "".join(replayed) == "Hello world"

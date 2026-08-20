@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
+from app.db.session import get_engine
 from app.embedding_pipeline.router import router as embeddings_router
 from app.routers import estimations, sessions
 
@@ -42,6 +43,7 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     log.info("application_started", environment=settings.APP_ENV)
     yield
+    await get_engine().dispose()
     log.info("application_shutdown")
 
 

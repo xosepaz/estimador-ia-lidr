@@ -234,36 +234,11 @@ O directamente desde Swagger UI en `/docs` → sección **embeddings**.
 
 Datos de muestra en `data/budgets_sample.json` (15 presupuestos, sectores variados, array JSON plano). `IngestRequest` espera `{"budgets": [...]}`, así que `data/budgets_sample_wrapped.json` es el mismo array envuelto en esa clave — es el fichero que hay que usar contra el endpoint (el `curl` de arriba y el body que pegues en Swagger).
 
-### Script de comparación semántica
+### Script de comparación semántica (retirado en Sesión 8)
 
-El script `scripts/compare.py` toma dos textos y devuelve su similitud coseno calculada a mano (sin numpy ni scikit-learn).
+`scripts/compare.py` (similitud coseno entre dos textos sueltos) fue reemplazado en la Sesión 8 por `query_examples.py`, que ejercita el endpoint real de búsqueda semántica (`POST /embeddings/search`) sobre el corpus persistido — ver la sección "Sesión 8" más abajo.
 
-**Dentro del contenedor:**
-
-```bash
-docker compose exec estimator python scripts/compare.py \
-  --text-a "OAuth 2.0 authentication backend with JWT tokens for fintech mobile app" \
-  --text-b "Authorization service using JSON Web Tokens for a banking application"
-```
-
-**Fuera del contenedor** (desde `estimator/`):
-
-```bash
-# Con la OPENAI_API_KEY en el entorno o en .env:
-uv run python scripts/compare.py \
-  --text-a "OAuth 2.0 authentication backend with JWT tokens for fintech mobile app" \
-  --text-b "Authorization service using JSON Web Tokens for a banking application"
-```
-
-Salida esperada:
-
-```
-Text A: OAuth 2.0 authentication backend with JWT tokens for fintech mobile app
-Text B: Authorization service using JSON Web Tokens for a banking application
-Cosine similarity: 0.5957
-```
-
-Resultados del sanity check con tres parejas de prueba disponibles en `app/embedding_pipeline/SANITY_CHECK.md`.
+Resultados del sanity check original (Sesión 7) con tres parejas de prueba disponibles en `app/embedding_pipeline/SANITY_CHECK.md`.
 
 ### Dependencias nuevas (Sesión 7)
 
@@ -275,4 +250,96 @@ Resultados del sanity check con tres parejas de prueba disponibles en `app/embed
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss) y la Sesión 07 (embedding pipeline, búsqueda semántica).
+## Sesión 8 — Persistencia con Postgres + pgvector y búsqueda semántica
+
+El pipeline de la Sesión 7 generaba embeddings en memoria y los devolvía por HTTP sin persistirlos. La Sesión 8 los guarda en Postgres (extensión `pgvector`) y expone `POST /embeddings/search` para resolver una query semántica real vía SQL.
+
+### Levantar Postgres
+
+```bash
+cd estimator
+docker compose up estimator-postgres -d
+docker compose exec estimator-postgres psql -U estimator -d estimator -c "SELECT version();"
+```
+
+> El servicio se llama `estimator-postgres` (no `postgres`): el `docker-compose.yml` raíz combina este fichero con el de `estimator-web/` vía `include:`, que ya declara su propio servicio `postgres` (la base de datos de Rails, puerto 5432, imagen `postgres:16-alpine` sin pgvector). Dos servicios con el mismo nombre rompen el `include:`, así que este va con nombre, `container_name`, volumen y puerto de host (**5433**) distintos. Desde dentro de la red de Docker (p. ej. el propio contenedor `estimator`) se sigue accediendo como `estimator-postgres:5432`; desde el host (alembic, scripts locales) es `localhost:5433`.
+
+### Migraciones (Alembic, plantilla async)
+
+```bash
+uv run alembic upgrade head
+```
+
+`alembic/env.py` toma la URL de conexión de `Settings.DATABASE_URL` (mismo mecanismo de carga de `.env` que el resto de la app, no una variable de entorno cruda separada) y registra el tipo `vector` de pgvector en `do_run_migrations` — sin eso, la reflexión de Alembic no reconoce las columnas `vector` y genera migraciones inconsistentes. La migración inicial (`alembic/versions/0001_initial_schema.py`) crea la extensión y las tablas `documents`/`chunks`.
+
+### Endpoints
+
+```
+POST /embeddings/ingest   — chunkea, embebe y persiste un presupuesto en una transacción
+POST /embeddings/search   — embebe la query y devuelve los k chunks más cercanos (cosine)
+```
+
+```bash
+# Ingesta (un documento por llamada; 409 si source_path ya existe)
+curl -X POST http://localhost:8000/embeddings/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"source_path": "data/budgets/BUD-2024-001.json", "document_type": "historical_budget", "content": { ... }}'
+
+# Búsqueda
+curl -X POST http://localhost:8000/embeddings/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "REST API with OAuth authentication for fintech sector", "k": 5}'
+```
+
+### Script de queries representativas
+
+```bash
+docker compose run --rm estimator python query_examples.py
+# o, fuera del contenedor (con el servicio corriendo y accesible en ESTIMATOR_API_BASE_URL):
+uv run python query_examples.py
+```
+
+Cinco queries (componente directo, reformulación semántica, dominio distinto, ambigua, muy específica) contra el corpus de 15 presupuestos / 62 chunks de `data/budgets_sample.json`. Salida real en `output_examples.txt`.
+
+### Decisiones de schema
+
+**(a) Dos tablas, no una.** Un presupuesto produce N chunks. Una sola tabla con la metadata del documento duplicada en cada fila de chunk pierde integridad referencial (actualizar el documento implica actualizar N filas) y convierte borrar un presupuesto en una limpieza manual multi-fila. Con `documents` + `chunks` y `ON DELETE CASCADE`, borrar un documento borra automáticamente sus chunks.
+
+**(b) `metadata` como JSONB, no columnas.** La metadata estable (tipo de documento, tipo de chunk, fechas) vive en columnas tipadas; la metadata variable o que el chunker puede enriquecer (sector, tecnologías, complejidad) va en JSONB. El índice GIN (`ix_chunks_metadata_gin`) permite consultar por claves arbitrarias del JSON sin migrar el schema cada vez que el chunker añade un campo nuevo. (Nota de implementación: `metadata` es el nombre reservado que SQLAlchemy usa para el registro `MetaData` de la clase declarativa, así que los modelos ORM mapean la columna bajo `doc_metadata`/`chunk_metadata` en Python — la columna real en la base de datos sigue llamándose `metadata`.)
+
+**(c) `cosine_distance`, no `l2_distance` ni `max_inner_product`.** Los embeddings de `text-embedding-3-small` están normalizados, así que cosine e inner product dan resultados equivalentes en la práctica. Se elige cosine por ser la convención más extendida en literatura RAG, y para que cuando el directo añada el índice HNSW con `vector_cosine_ops` el operador de la query y la operator class del índice coincidan — si no coinciden, Postgres ignora el índice silenciosamente y cae a sequential scan sin avisar.
+
+**(d) Sin índice vectorial todavía.** Deliberado: sin índice, Postgres hace sequential scan completo sobre `chunks.embedding` (confirmado con `EXPLAIN`, ver más abajo). Para el volumen actual del corpus (15 documentos, 62 chunks) esto responde en unos cientos de ms — perfectamente aceptable, y es justo el baseline contra el que el directo mide el impacto de HNSW/IVFFlat.
+
+```
+$ docker compose exec estimator-postgres psql -U estimator -d estimator -c \
+    "EXPLAIN SELECT id FROM chunks ORDER BY embedding <=> (SELECT embedding FROM chunks LIMIT 1) LIMIT 5;"
+                                  QUERY PLAN
+-------------------------------------------------------------------------------
+ Limit  (cost=8.93..8.94 rows=5 width=16)
+   InitPlan 1 (returns $0)
+     ->  Limit  (cost=0.00..0.12 rows=1 width=18)
+           ->  Seq Scan on chunks chunks_1  (cost=0.00..7.62 rows=62 width=18)
+   ->  Sort  (cost=8.80..8.96 rows=62 width=16)
+         Sort Key: ((chunks.embedding <=> $0))
+         ->  Seq Scan on chunks  (cost=0.00..7.78 rows=62 width=16)
+```
+
+(Real output against the 62-chunk corpus ingested from `data/budgets_sample.json` — "Seq Scan on chunks" is the line that disappears once the live session adds an HNSW index.)
+
+### Dependencias nuevas (Sesión 8)
+
+| Paquete | Uso |
+|---|---|
+| `sqlalchemy>=2.0` | ORM async (`Document`, `Chunk`) |
+| `asyncpg>=0.29` | Driver async de Postgres recomendado por SQLAlchemy 2.0 |
+| `pgvector>=0.3` | Tipo `Vector` + operadores de distancia (`cosine_distance`, etc.) para SQLAlchemy |
+| `alembic>=1.13` | Migraciones |
+
+### Fuera de alcance (deliberado — llega en directo)
+
+Índices vectoriales (HNSW/IVFFlat), filtros por metadata en la query, búsqueda híbrida (full-text + vector), tuning de parámetros (`shared_buffers`, `ef_search`, ...).
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica) y la Sesión 08 (índices vectoriales, filtros y búsqueda híbrida sobre la persistencia en Postgres).

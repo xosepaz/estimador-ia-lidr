@@ -65,6 +65,11 @@ class Settings(BaseSettings):
     # in the single available retry, and the loop falls back without converging.
     BOSS_MAX_ITERATIONS: int = 3
 
+    # --- Session 8 fields (Postgres + pgvector persistence) ---
+    # asyncpg driver, host-mapped port 5433 locally (see docker-compose.yml's
+    # note on the estimator-postgres/estimator-web postgres name collision).
+    DATABASE_URL: str = "postgresql+asyncpg://estimator:estimator@localhost:5433/estimator"
+
     @model_validator(mode="after")
     def validate_at_least_one_api_key(self) -> "Settings":
         """LiteLLM may try either provider via fallback, so we require at least one key."""

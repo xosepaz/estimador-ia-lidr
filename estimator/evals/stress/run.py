@@ -284,6 +284,12 @@ def _print_summary(csv_path: Path) -> None:
 
 
 def main() -> int:
+    # Windows consoles default stdout to cp1252, which can't encode the
+    # arrows/multiplication signs used in the progress prints below — force
+    # utf-8 so the runner behaves the same on every OS.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--http",

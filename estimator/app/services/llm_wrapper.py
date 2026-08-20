@@ -54,6 +54,26 @@ def _normalise_model_name(model: str) -> str:
     return model.split("/", 1)[1] if "/" in model else model
 
 
+def _usage_meta(result: Any, *, model: str) -> dict[str, Any]:
+    """Pull token counts off the Instructor result and price them.
+
+    Instructor attaches the raw provider response as ``result._raw_response``
+    specifically so callers can read usage/cost metadata (see its own
+    docstring). Tests that mock ``instructor.chat.completions.create`` with a
+    bare Pydantic instance won't have this attribute — ``getattr`` defaults
+    keep those tests passing with zeroed-out counts instead of raising.
+    """
+    raw = getattr(result, "_raw_response", None)
+    usage = getattr(raw, "usage", None)
+    input_tokens = getattr(usage, "prompt_tokens", 0) or 0
+    output_tokens = getattr(usage, "completion_tokens", 0) or 0
+    return {
+        "tokens_in": input_tokens,
+        "tokens_out": output_tokens,
+        "cost_usd": _estimate_cost(model, input_tokens, output_tokens),
+    }
+
+
 def _provider_from_model(model: str) -> str:
     name = _normalise_model_name(model).lower()
     if name.startswith("claude"):
@@ -291,12 +311,16 @@ class LLMWrapper:
             "model": _normalise_model_name(target_model),
             "provider": _provider_from_model(target_model),
             "latency_ms": latency_ms,
+            **_usage_meta(result, model=target_model),
         }
         log.info(
             "llm_structured_chat_completed",
             model=meta["model"],
             provider=meta["provider"],
             latency_ms=latency_ms,
+            tokens_in=meta["tokens_in"],
+            tokens_out=meta["tokens_out"],
+            cost_usd=meta["cost_usd"],
         )
         return result, meta
 
@@ -312,9 +336,10 @@ class LLMWrapper:
     ) -> tuple[T, dict[str, Any]]:
         """Run the LLM with Instructor and return ``(model_instance, meta)``.
 
-        ``meta`` includes ``model``, ``provider`` and ``latency_ms``. Instructor
-        re-prompts the LLM up to ``max_retries`` times when a Pydantic validator
-        raises, feeding the ``ValueError`` message back to the model.
+        ``meta`` includes ``model``, ``provider``, ``latency_ms``, ``tokens_in``,
+        ``tokens_out`` and ``cost_usd``. Instructor re-prompts the LLM up to
+        ``max_retries`` times when a Pydantic validator raises, feeding the
+        ``ValueError`` message back to the model.
 
         Streaming bypasses are not relevant here — the entire model is built
         atomically by Instructor before this function returns.
@@ -362,12 +387,16 @@ class LLMWrapper:
             "model": _normalise_model_name(target_model),
             "provider": _provider_from_model(target_model),
             "latency_ms": latency_ms,
+            **_usage_meta(result, model=target_model),
         }
         log.info(
             "llm_structured_call_completed",
             model=meta["model"],
             provider=meta["provider"],
             latency_ms=latency_ms,
+            tokens_in=meta["tokens_in"],
+            tokens_out=meta["tokens_out"],
+            cost_usd=meta["cost_usd"],
         )
         return result, meta
 

@@ -161,6 +161,29 @@ def test_complete_structured_chat_forwards_messages(wrapper: LLMWrapper) -> None
     assert "latency_ms" in meta
 
 
+def test_complete_structured_chat_reports_usage_from_raw_response(wrapper: LLMWrapper) -> None:
+    """Instructor attaches the raw provider response as ``_raw_response`` so
+    callers can read usage — that's what the stress-test observability
+    (Session 6) depends on for non-zero tokens_in/out/cost_usd."""
+    from pydantic import BaseModel
+
+    class _Answer(BaseModel):
+        text: str
+
+    expected = _Answer(text="ok")
+    expected._raw_response = _fake_completion(
+        model="gpt-4o-mini", input_tokens=1000, output_tokens=200
+    )
+    with patch.object(wrapper._instructor.chat.completions, "create", return_value=expected):
+        _, meta = wrapper.complete_structured_chat(
+            messages=[{"role": "user", "content": "hi"}],
+            response_model=_Answer,
+        )
+    assert meta["tokens_in"] == 1000
+    assert meta["tokens_out"] == 200
+    assert meta["cost_usd"] == pytest.approx(_estimate_cost("gpt-4o-mini", 1000, 200))
+
+
 def test_complete_structured_chat_uses_anthropic_key_for_claude(wrapper: LLMWrapper) -> None:
     from pydantic import BaseModel
 

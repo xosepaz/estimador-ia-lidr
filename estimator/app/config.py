@@ -70,6 +70,12 @@ class Settings(BaseSettings):
     # note on the estimator-postgres/estimator-web postgres name collision).
     DATABASE_URL: str = "postgresql+asyncpg://estimator:estimator@localhost:5433/estimator"
 
+    # --- Session 10 fields (hybrid search + reranking) ---
+    # Multilingual so it copes with the corpus regardless of the
+    # Spanish/English mix, and small enough to run on CPU at teaching
+    # latencies.
+    RERANKER_MODEL: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+
     @model_validator(mode="after")
     def validate_at_least_one_api_key(self) -> "Settings":
         """LiteLLM may try either provider via fallback, so we require at least one key."""

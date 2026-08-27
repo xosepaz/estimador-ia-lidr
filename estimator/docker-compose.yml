@@ -37,6 +37,7 @@ services:
       - ./alembic:/app/alembic
       - ./alembic.ini:/app/alembic.ini
       - ./data:/app/data
+      - ./scripts:/app/scripts
       - ./query_examples.py:/app/query_examples.py
 
     # Override the default CMD to enable auto-reload on file changes.

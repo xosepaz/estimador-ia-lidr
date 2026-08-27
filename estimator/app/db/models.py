@@ -18,7 +18,7 @@ from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import BigInteger, DateTime, ForeignKey, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # Dimensionality of text-embedding-3-small. Hardcoded on purpose: changing it
@@ -70,5 +70,10 @@ class Chunk(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    # Generated column (Session 10, see migration 0002): `GENERATED ALWAYS AS
+    # (...) STORED`. Postgres computes it from `content` on every write and
+    # REJECTS any INSERT/UPDATE that supplies a value for it directly, so no
+    # default is declared here — the ORM must never assign this attribute.
+    content_tsv: Mapped[str | None] = mapped_column(TSVECTOR, nullable=True)
 
     document: Mapped["Document"] = relationship(back_populates="chunks")

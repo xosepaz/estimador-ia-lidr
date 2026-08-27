@@ -73,6 +73,15 @@ class IngestResponse(BaseModel):
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1)
     k: int = Field(default=5, ge=1, le=50)
+    # Session 10: independent toggles, reproducible per-request without
+    # touching code — the four configurations of the golden-set evaluation
+    # are just the four (search_mode, rerank) combinations.
+    search_mode: Literal["vector", "hybrid"] = Field(
+        default="vector", description="'vector' (Session 08 baseline) or 'hybrid' (RRF-fused with lexical)."
+    )
+    rerank: bool = Field(
+        default=False, description="Recall-then-rerank with the cross-encoder (Session 10, Paso 3)."
+    )
 
 
 class SearchResult(BaseModel):
@@ -80,12 +89,20 @@ class SearchResult(BaseModel):
     document_id: int
     chunk_type: str
     content: str
-    distance: float
+    # A single cosine distance only means something for pure vector search.
+    # Hybrid mode ranks by fused RRF score (not a distance), and reranked
+    # results are ordered by cross-encoder score — both leave this None
+    # rather than reporting a number that would misleadingly imply a
+    # comparable distance metric.
+    distance: float | None = None
     metadata: dict
 
 
 class SearchResponse(BaseModel):
     query: str
     k: int
+    search_mode: str
+    rerank: bool
     search_time_ms: int
+    timing_ms: dict[str, int] = Field(default_factory=dict)
     results: list[SearchResult]

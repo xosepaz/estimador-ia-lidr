@@ -10,6 +10,7 @@ from openai import OpenAI
 
 from app.cache.semantic import EstimationSemanticCache
 from app.config import get_settings
+from app.generation.rag.retrieval.reranker import CrossEncoderReranker
 from app.services.cache import EstimationCache
 from app.services.estimation import EstimationService
 from app.services.llm_wrapper import LLMWrapper
@@ -100,6 +101,18 @@ def get_estimation_service() -> EstimationService:
         critic_model=settings.CRITIC_MODEL,
         boss_max_iterations=settings.BOSS_MAX_ITERATIONS,
     )
+
+
+@lru_cache
+def get_reranker() -> CrossEncoderReranker:
+    """One cross-encoder instance per worker process.
+
+    ``CrossEncoderReranker`` loads its model lazily on first ``score()``/
+    ``rerank()`` call and keeps it in memory after that — without this
+    ``@lru_cache``, a fresh instance per request would reload the model from
+    disk on every single search.
+    """
+    return CrossEncoderReranker.from_settings()
 
 
 @lru_cache

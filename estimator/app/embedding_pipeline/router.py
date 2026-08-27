@@ -19,6 +19,9 @@ from app.embedding_pipeline.schemas import (
     SearchResponse,
     SearchResult,
 )
+from app.dependencies import get_reranker
+from app.generation.rag.retrieval.pipeline import retrieve
+from app.generation.rag.retrieval.reranker import CrossEncoderReranker
 
 router = APIRouter(prefix="/embeddings", tags=["embeddings"])
 log = structlog.get_logger()
@@ -98,53 +101,59 @@ async def ingest_budget(
 async def search_chunks(
     request: SearchRequest,
     session: AsyncSession = Depends(get_db_session),
+    reranker: CrossEncoderReranker = Depends(get_reranker),
 ) -> SearchResponse:
-    """Embed the query and return the k nearest chunks by cosine distance.
+    """Embed the query and return the k best chunks.
 
-    No vector index yet (deliberate — see README): this is a sequential scan
-    over ``chunks.embedding``, acceptable at this corpus size and the
-    explicit baseline the live session measures the HNSW index against.
+    ``search_mode`` and ``rerank`` (Session 10) are independent request-time
+    toggles over ``app.generation.rag.retrieval.pipeline.retrieve`` — vector
+    search alone has no vector index yet (deliberate — see README): with it
+    off, this is a sequential scan over ``chunks.embedding``, acceptable at
+    this corpus size and the explicit baseline the live session measures the
+    HNSW index against.
     """
     t0 = time.perf_counter()
 
     embedder = OpenAIEmbedder()
     query_vector = embedder.embed_one(request.query)
 
-    stmt = (
-        select(
-            ChunkRow.id,
-            ChunkRow.document_id,
-            ChunkRow.chunk_type,
-            ChunkRow.content,
-            ChunkRow.chunk_metadata,
-            ChunkRow.embedding.cosine_distance(query_vector).label("distance"),
-        )
-        .order_by(ChunkRow.embedding.cosine_distance(query_vector))
-        .limit(request.k)
+    chunks, timing_ms = await retrieve(
+        session,
+        query_text=request.query,
+        query_vector=query_vector,
+        k=request.k,
+        search_mode=request.search_mode,
+        rerank=request.rerank,
+        reranker=reranker,
     )
-    rows = (await session.execute(stmt)).all()
 
     search_time_ms = int((time.perf_counter() - t0) * 1000)
     log.info(
         "search_complete",
         query_chars=len(request.query),
         k=request.k,
-        results=len(rows),
+        search_mode=request.search_mode,
+        rerank=request.rerank,
+        results=len(chunks),
         search_time_ms=search_time_ms,
+        **timing_ms,
     )
     return SearchResponse(
         query=request.query,
         k=request.k,
+        search_mode=request.search_mode,
+        rerank=request.rerank,
         search_time_ms=search_time_ms,
+        timing_ms=timing_ms,
         results=[
             SearchResult(
-                chunk_id=row.id,
-                document_id=row.document_id,
-                chunk_type=row.chunk_type,
-                content=row.content,
-                distance=row.distance,
-                metadata=row.chunk_metadata,
+                chunk_id=chunk.chunk_id,
+                document_id=chunk.document_id,
+                chunk_type=chunk.chunk_type,
+                content=chunk.content,
+                distance=chunk.distance,
+                metadata=chunk.metadata,
             )
-            for row in rows
+            for chunk in chunks
         ],
     )

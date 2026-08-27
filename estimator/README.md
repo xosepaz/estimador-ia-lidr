@@ -338,8 +338,36 @@ $ docker compose exec estimator-postgres psql -U estimator -d estimator -c \
 
 ### Fuera de alcance (deliberado — llega en directo)
 
-Índices vectoriales (HNSW/IVFFlat), filtros por metadata en la query, búsqueda híbrida (full-text + vector), tuning de parámetros (`shared_buffers`, `ef_search`, ...).
+Índices vectoriales (HNSW/IVFFlat), filtros por metadata en la query, búsqueda híbrida (full-text + vector, implementada en la Sesión 10), tuning de parámetros (`shared_buffers`, `ef_search`, ...).
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica) y la Sesión 08 (índices vectoriales, filtros y búsqueda híbrida sobre la persistencia en Postgres).
+## Sesión 10 — Búsqueda híbrida + reranking
+
+`POST /embeddings/search` gana dos toggles independientes, invocables sin tocar código:
+
+```json
+{"query": "...", "k": 5, "search_mode": "vector" | "hybrid", "rerank": false | true}
+```
+
+- **`search_mode=hybrid`**: fusiona el ranking vectorial (Sesión 08) con una búsqueda léxica sobre una columna `tsvector` generada (`chunks.content_tsv`, migración `0002`, índice GIN, configuración `english` — el corpus de `data/budgets_sample.json` está en inglés, no en español, así que se eligió el config de text search que coincide con el idioma real del contenido, no el de las transcripciones de cliente) mediante Reciprocal Rank Fusion (`app/generation/rag/retrieval/fusion.py`, constante de suavizado `k=60` configurable).
+- **`rerank=true`**: patrón *recall-then-rerank* — recupera un candidate pool amplio (`top-50`), lo reordena con el cross-encoder (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, wrapper dado por el enunciado en `app/generation/rag/retrieval/reranker.py`, cacheado como singleton en `app/dependencies.py::get_reranker` para no recargar el modelo en cada petición) y corta a `k`.
+
+Verifica antes de nada que el reranker carga:
+
+```bash
+uv run python -m app.generation.rag.retrieval.verify_reranker
+# o: docker compose exec estimator python -m app.generation.rag.retrieval.verify_reranker
+```
+
+### Golden set y medición de las 4 configuraciones
+
+```bash
+uv run python scripts/golden_set_eval.py
+```
+
+5 consultas anotadas a mano contra el corpus real de 15 presupuestos, ejecutadas contra A (vectorial), B (híbrida), C (vectorial + rerank) y D (híbrida + rerank). Resultados completos, análisis y conclusión en [`app/generation/rag/retrieval/GOLDEN_SET_REPORT.md`](app/generation/rag/retrieval/GOLDEN_SET_REPORT.md) — resumen: las cuatro configuraciones empatan en precisión (0.92 de media) sobre este corpus de 62 chunks; el reranking multiplica la latencia por ~5-6× sin ganancia medible aquí.
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector) y la Sesión 10 (búsqueda híbrida + reranking; índices vectoriales, expansión de consultas y filtrado por metadata quedan para la Sesión 11 en directo).

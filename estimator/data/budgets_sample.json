@@ -1,0 +1,710 @@
+[
+  {
+    "budget_id": "BUD-2024-001",
+    "client_metadata": { "name": "FintechCorp", "sector": "finance", "country": "ES" },
+    "project_summary": "Mobile banking API with OAuth 2.0 authentication and PSD2 compliance",
+    "main_technology": "ruby_on_rails",
+    "year": 2024,
+    "total_estimated_hours": 480,
+    "components": [
+      {
+        "component_id": "AUTH-001",
+        "name": "OAuth 2.0 authentication backend",
+        "description": "Implementation of OAuth 2.0 flows (authorization code, refresh token) with JWT-based session management, multi-tenant token isolation, and rate limiting per client.",
+        "tech_stack": ["ruby_on_rails", "postgresql", "redis"],
+        "estimated_hours": 120,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "PAY-001",
+        "name": "PSD2 payment initiation service",
+        "description": "REST API layer for initiating and tracking SEPA credit transfers, compliant with PSD2 Strong Customer Authentication requirements. Includes idempotency keys and webhook delivery.",
+        "tech_stack": ["ruby_on_rails", "postgresql", "sidekiq"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["AUTH-001"]
+      },
+      {
+        "component_id": "NOTIF-001",
+        "name": "Push notification service",
+        "description": "Asynchronous notification pipeline for transaction alerts and security events via Firebase Cloud Messaging. Includes per-user preference management and delivery receipts.",
+        "tech_stack": ["ruby_on_rails", "sidekiq", "redis"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["AUTH-001"]
+      },
+      {
+        "component_id": "AUDIT-001",
+        "name": "Audit log and compliance reporting",
+        "description": "Immutable audit trail for all financial operations with structured export for regulatory reporting. Implements event sourcing pattern with append-only PostgreSQL table.",
+        "tech_stack": ["ruby_on_rails", "postgresql"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["PAY-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-002",
+    "client_metadata": { "name": "HealthBridge", "sector": "healthcare", "country": "ES" },
+    "project_summary": "Electronic health records platform with HL7 FHIR integration for primary care clinics",
+    "main_technology": "python_fastapi",
+    "year": 2024,
+    "total_estimated_hours": 560,
+    "components": [
+      {
+        "component_id": "FHIR-001",
+        "name": "HL7 FHIR R4 adapter",
+        "description": "Bidirectional adapter layer that maps internal patient records to FHIR R4 resources (Patient, Observation, MedicationRequest). Supports RESTful and batch operations with strict schema validation.",
+        "tech_stack": ["python_fastapi", "postgresql", "pydantic"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "SCHED-001",
+        "name": "Appointment scheduling engine",
+        "description": "Calendar-based scheduling module supporting multi-practitioner slots, patient self-booking via SMS link, automated reminders, and cancellation workflows with waitlist promotion.",
+        "tech_stack": ["python_fastapi", "postgresql", "celery", "redis"],
+        "estimated_hours": 140,
+        "complexity": "medium",
+        "dependencies": ["FHIR-001"]
+      },
+      {
+        "component_id": "BILL-001",
+        "name": "Insurance billing integration",
+        "description": "Claims submission module integrating with Spanish Seguridad Social billing API. Handles procedure codes, co-payment calculation, claim status polling, and rejection re-submission.",
+        "tech_stack": ["python_fastapi", "postgresql", "httpx"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": ["FHIR-001"]
+      },
+      {
+        "component_id": "PRIV-001",
+        "name": "Patient consent and data privacy module",
+        "description": "GDPR-compliant consent management with granular per-purpose tracking, data portability export (JSON + PDF), and automated anonymisation pipeline for research datasets.",
+        "tech_stack": ["python_fastapi", "postgresql"],
+        "estimated_hours": 100,
+        "complexity": "medium",
+        "dependencies": []
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2023-003",
+    "client_metadata": { "name": "ShopEasy", "sector": "e-commerce", "country": "ES" },
+    "project_summary": "Multi-vendor e-commerce marketplace with real-time inventory and dynamic pricing engine",
+    "main_technology": "react_nodejs",
+    "year": 2023,
+    "total_estimated_hours": 720,
+    "components": [
+      {
+        "component_id": "CAT-001",
+        "name": "Product catalog service",
+        "description": "Headless catalog microservice managing product attributes, variant matrices, media assets, and category taxonomy. Supports bulk import via CSV/XML and versioned product drafts.",
+        "tech_stack": ["nodejs", "express", "mongodb", "elasticsearch"],
+        "estimated_hours": 180,
+        "complexity": "medium",
+        "dependencies": []
+      },
+      {
+        "component_id": "CART-001",
+        "name": "Shopping cart and checkout flow",
+        "description": "Stateful cart service with persistent sessions, coupon engine, tax calculation per region, and multi-payment gateway integration (Stripe, Redsys). Handles race conditions on limited stock.",
+        "tech_stack": ["nodejs", "express", "redis", "postgresql"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["CAT-001"]
+      },
+      {
+        "component_id": "SEARCH-001",
+        "name": "Full-text product search with faceted filters",
+        "description": "Elasticsearch-powered search with autocomplete, synonym expansion, category boosting, and real-time index sync from the catalog service. Includes A/B tested ranking models.",
+        "tech_stack": ["nodejs", "elasticsearch"],
+        "estimated_hours": 140,
+        "complexity": "medium",
+        "dependencies": ["CAT-001"]
+      },
+      {
+        "component_id": "PRICE-001",
+        "name": "Dynamic pricing and promotions engine",
+        "description": "Rule-based pricing engine evaluating customer segments, time-limited flash sales, bundle discounts, and vendor-set floors. Rules are configurable via admin UI without redeployment.",
+        "tech_stack": ["nodejs", "postgresql", "redis"],
+        "estimated_hours": 120,
+        "complexity": "high",
+        "dependencies": ["CART-001"]
+      },
+      {
+        "component_id": "FRONT-001",
+        "name": "React storefront",
+        "description": "Server-side rendered React storefront using Next.js with full SEO optimisation, progressive web app support, and Tailwind CSS design system. Integrated with all backend services.",
+        "tech_stack": ["react", "nextjs", "tailwindcss"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["CAT-001", "CART-001", "SEARCH-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-003",
+    "client_metadata": { "name": "IndustrialIoT", "sector": "industrial", "country": "DE" },
+    "project_summary": "Factory floor monitoring system ingesting sensor telemetry with real-time anomaly detection",
+    "main_technology": "python_fastapi",
+    "year": 2024,
+    "total_estimated_hours": 400,
+    "components": [
+      {
+        "component_id": "INGEST-001",
+        "name": "MQTT telemetry ingestion pipeline",
+        "description": "High-throughput MQTT broker adapter processing up to 10k messages/sec from PLC sensors. Validates message schema, applies unit conversions, and writes to TimescaleDB time-series tables.",
+        "tech_stack": ["python", "mosquitto", "timescaledb", "pydantic"],
+        "estimated_hours": 120,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "ALERT-001",
+        "name": "Real-time anomaly detection and alerting",
+        "description": "Sliding-window statistical anomaly detector (Z-score + IQR) running on streaming telemetry. Triggers PagerDuty and email alerts with sensor context. Configurable per machine type.",
+        "tech_stack": ["python", "timescaledb", "redis"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": ["INGEST-001"]
+      },
+      {
+        "component_id": "DASH-001",
+        "name": "Operations dashboard",
+        "description": "Grafana-based dashboard with custom FastAPI datasource plugin for live machine status, historical trend charts, OEE metrics, and maintenance schedule overlay.",
+        "tech_stack": ["python_fastapi", "grafana", "timescaledb"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["INGEST-001"]
+      },
+      {
+        "component_id": "REPORT-001",
+        "name": "Scheduled PDF report generation",
+        "description": "Nightly batch job generating PDF shift reports from TimescaleDB aggregates. Includes equipment utilisation charts, downtime root-cause classification, and email distribution.",
+        "tech_stack": ["python", "celery", "weasyprint", "timescaledb"],
+        "estimated_hours": 40,
+        "complexity": "low",
+        "dependencies": ["DASH-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2023-004",
+    "client_metadata": { "name": "LogiTrack", "sector": "logistics", "country": "ES" },
+    "project_summary": "Fleet management platform with real-time GPS tracking and route optimisation for last-mile delivery",
+    "main_technology": "java_spring",
+    "year": 2023,
+    "total_estimated_hours": 640,
+    "components": [
+      {
+        "component_id": "GPS-001",
+        "name": "GPS tracking data ingestion",
+        "description": "WebSocket endpoint receiving position pings from vehicle OBD devices at 30-second intervals. Applies Kalman filtering to smooth noisy GPS data and persists to PostGIS.",
+        "tech_stack": ["java_spring", "postgresql", "postgis", "websocket"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "ROUTE-001",
+        "name": "Route optimisation engine",
+        "description": "OSRM-based route calculation with dynamic rerouting triggered by traffic incidents. Implements Vehicle Routing Problem solver (OR-Tools) for multi-stop delivery manifest optimisation.",
+        "tech_stack": ["java_spring", "osrm", "or-tools", "postgresql"],
+        "estimated_hours": 240,
+        "complexity": "high",
+        "dependencies": ["GPS-001"]
+      },
+      {
+        "component_id": "DRIVER-001",
+        "name": "Driver mobile app backend",
+        "description": "REST API backing the React Native driver app: delivery task list, proof-of-delivery photo upload, digital signature capture, and real-time dispatcher messaging.",
+        "tech_stack": ["java_spring", "postgresql", "s3"],
+        "estimated_hours": 120,
+        "complexity": "medium",
+        "dependencies": ["GPS-001"]
+      },
+      {
+        "component_id": "REPORT-002",
+        "name": "KPI reporting and analytics",
+        "description": "Nightly ETL pipeline aggregating delivery completion rates, fuel consumption, driver behaviour scores, and SLA breach counts into a Redshift data mart for BI tools.",
+        "tech_stack": ["java_spring", "postgresql", "aws_redshift"],
+        "estimated_hours": 120,
+        "complexity": "medium",
+        "dependencies": ["GPS-001", "ROUTE-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-004",
+    "client_metadata": { "name": "EduLearn", "sector": "education", "country": "MX" },
+    "project_summary": "Learning management system for universities with video lectures, AI-powered quizzes, and progress analytics",
+    "main_technology": "vue_nodejs",
+    "year": 2024,
+    "total_estimated_hours": 500,
+    "components": [
+      {
+        "component_id": "COURSE-001",
+        "name": "Course and content management",
+        "description": "CMS for authoring course modules, SCORM-compliant content packages, video lectures (YouTube/Vimeo embed), and downloadable resources. Supports draft/published versioning.",
+        "tech_stack": ["nodejs", "express", "mongodb", "s3"],
+        "estimated_hours": 160,
+        "complexity": "medium",
+        "dependencies": []
+      },
+      {
+        "component_id": "QUIZ-001",
+        "name": "AI-powered adaptive quiz engine",
+        "description": "GPT-4 backed quiz generator that produces contextually relevant questions from lecture transcripts. Implements item response theory for difficulty adaptation and spaced repetition scheduling.",
+        "tech_stack": ["nodejs", "openai", "mongodb", "redis"],
+        "estimated_hours": 140,
+        "complexity": "high",
+        "dependencies": ["COURSE-001"]
+      },
+      {
+        "component_id": "PROGRESS-001",
+        "name": "Student progress analytics",
+        "description": "Learning analytics dashboard tracking completion rates, quiz performance trends, time-on-task, and predicted dropout risk using a logistic regression model trained on historical data.",
+        "tech_stack": ["nodejs", "postgresql", "chart.js"],
+        "estimated_hours": 100,
+        "complexity": "medium",
+        "dependencies": ["QUIZ-001"]
+      },
+      {
+        "component_id": "FORUM-001",
+        "name": "Discussion forum and peer review",
+        "description": "Threaded discussion board with Markdown editor, teacher moderation queue, peer review assignment workflows, and automated toxic content filtering via OpenAI Moderation API.",
+        "tech_stack": ["vue", "nodejs", "mongodb"],
+        "estimated_hours": 100,
+        "complexity": "low",
+        "dependencies": []
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2022-005",
+    "client_metadata": { "name": "RetailPOS", "sector": "retail", "country": "ES" },
+    "project_summary": "Cloud-native point-of-sale system with offline mode and multi-store inventory synchronisation",
+    "main_technology": "dotnet",
+    "year": 2022,
+    "total_estimated_hours": 480,
+    "components": [
+      {
+        "component_id": "POS-001",
+        "name": "Transaction processing core",
+        "description": "ACID-compliant sale and void transaction engine supporting cash, card (via Verifone SDK), and QR payment methods. Implements offline-first with SQLite local store and background sync.",
+        "tech_stack": ["dotnet", "sqlite", "postgresql"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "INV-001",
+        "name": "Multi-store inventory management",
+        "description": "Centralised inventory service with real-time stock level aggregation across stores, low-stock alerts, supplier purchase order generation, and barcode scanner integration.",
+        "tech_stack": ["dotnet", "postgresql", "signalr"],
+        "estimated_hours": 160,
+        "complexity": "medium",
+        "dependencies": ["POS-001"]
+      },
+      {
+        "component_id": "REPORT-003",
+        "name": "Sales and margin reporting",
+        "description": "SSRS-compatible report engine generating daily sales summaries, product margin analysis, staff performance metrics, and tax reconciliation reports in PDF and Excel formats.",
+        "tech_stack": ["dotnet", "postgresql"],
+        "estimated_hours": 80,
+        "complexity": "low",
+        "dependencies": ["POS-001", "INV-001"]
+      },
+      {
+        "component_id": "LOYALTY-001",
+        "name": "Customer loyalty programme",
+        "description": "Points accumulation and redemption engine with tier management (Bronze/Silver/Gold), birthday promotions, and integration with the retailer's existing CRM via REST webhooks.",
+        "tech_stack": ["dotnet", "postgresql", "redis"],
+        "estimated_hours": 40,
+        "complexity": "low",
+        "dependencies": ["POS-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-005",
+    "client_metadata": { "name": "SaaSMetrics", "sector": "saas", "country": "US" },
+    "project_summary": "B2B analytics SaaS platform ingesting product usage events and surfacing churn-risk scores",
+    "main_technology": "python_fastapi",
+    "year": 2024,
+    "total_estimated_hours": 560,
+    "components": [
+      {
+        "component_id": "EVENT-001",
+        "name": "Event ingestion API",
+        "description": "High-volume HTTP endpoint receiving product usage events (page views, feature clicks, API calls) at 50k events/min peak. Validates schema with Pydantic, buffers in Kafka, writes to ClickHouse.",
+        "tech_stack": ["python_fastapi", "kafka", "clickhouse", "pydantic"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "CHURN-001",
+        "name": "Churn prediction model serving",
+        "description": "FastAPI microservice wrapping a scikit-learn gradient boosting churn model. Provides per-account risk scores with feature attribution (SHAP values). Model retraining triggered weekly via Airflow.",
+        "tech_stack": ["python_fastapi", "scikit-learn", "airflow", "mlflow"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["EVENT-001"]
+      },
+      {
+        "component_id": "VIZ-001",
+        "name": "Metrics visualisation layer",
+        "description": "React dashboard with D3.js charts for DAU/MAU trends, feature adoption funnels, cohort retention grids, and churn-risk heatmaps. Supports customer-facing whitelabel mode.",
+        "tech_stack": ["react", "d3js", "tailwindcss"],
+        "estimated_hours": 120,
+        "complexity": "medium",
+        "dependencies": ["EVENT-001", "CHURN-001"]
+      },
+      {
+        "component_id": "ALERT-002",
+        "name": "Threshold alerts and digest emails",
+        "description": "Rule-based alerting system where customers define metric thresholds. Sends Slack/email notifications when thresholds breach. Weekly digest email aggregates key KPIs per account.",
+        "tech_stack": ["python", "celery", "redis", "sendgrid"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["VIZ-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2023-006",
+    "client_metadata": { "name": "MediaStream", "sector": "media", "country": "ES" },
+    "project_summary": "Video-on-demand streaming platform with adaptive bitrate encoding and content DRM protection",
+    "main_technology": "nodejs",
+    "year": 2023,
+    "total_estimated_hours": 600,
+    "components": [
+      {
+        "component_id": "TRANSCODE-001",
+        "name": "Video transcoding pipeline",
+        "description": "FFmpeg-based pipeline converting uploaded videos to adaptive HLS streams at 360p/720p/1080p/4K ladders. Jobs dispatched via Bull queue, progress tracked in Redis, output stored in S3.",
+        "tech_stack": ["nodejs", "ffmpeg", "bull", "redis", "s3"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "DRM-001",
+        "name": "Widevine DRM licence server",
+        "description": "Node.js DRM licence service using Google Widevine CDM. Handles licence acquisition, token validation, concurrent stream limits per subscription tier, and licence renewal.",
+        "tech_stack": ["nodejs", "widevine", "redis", "postgresql"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": ["TRANSCODE-001"]
+      },
+      {
+        "component_id": "CDN-001",
+        "name": "CDN origin and edge caching",
+        "description": "CloudFront origin configuration with signed URL generation, geo-blocking rules, cache-control policy per content type, and real-time access logging to S3 for analytics.",
+        "tech_stack": ["nodejs", "aws_cloudfront", "s3"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["DRM-001"]
+      },
+      {
+        "component_id": "PLAYER-001",
+        "name": "Web and mobile video player",
+        "description": "React video player component using HLS.js and Shaka Player for adaptive streaming. Supports DRM playback, subtitle tracks, chapter markers, and offline download for mobile (Expo).",
+        "tech_stack": ["react", "hlsjs", "shaka-player", "expo"],
+        "estimated_hours": 160,
+        "complexity": "medium",
+        "dependencies": ["CDN-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-006",
+    "client_metadata": { "name": "CryptoNest", "sector": "finance", "country": "PT" },
+    "project_summary": "Non-custodial DeFi wallet with DEX aggregator integration and portfolio tracking",
+    "main_technology": "react_native",
+    "year": 2024,
+    "total_estimated_hours": 440,
+    "components": [
+      {
+        "component_id": "WALLET-001",
+        "name": "HD wallet key management",
+        "description": "BIP-39/BIP-44 hierarchical deterministic wallet with mnemonic generation, secure enclave key storage (iOS Secure Enclave / Android Keystore), and hardware wallet (Ledger) pairing via BLE.",
+        "tech_stack": ["react_native", "ethers.js", "expo_secure_store"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "SWAP-001",
+        "name": "DEX aggregator swap module",
+        "description": "1inch v5 aggregator integration for optimal cross-DEX token swaps. Handles slippage protection, gas estimation, EIP-1559 fee strategy, and transaction status polling with push notifications.",
+        "tech_stack": ["react_native", "ethers.js", "1inch_api"],
+        "estimated_hours": 120,
+        "complexity": "high",
+        "dependencies": ["WALLET-001"]
+      },
+      {
+        "component_id": "PORTFOLIO-001",
+        "name": "Portfolio tracking and PnL",
+        "description": "Real-time portfolio valuation using CoinGecko price feeds. Computes realised/unrealised PnL per asset using FIFO cost basis, historical charts, and CSV tax export.",
+        "tech_stack": ["react_native", "coingecko_api", "sqlite"],
+        "estimated_hours": 100,
+        "complexity": "medium",
+        "dependencies": ["WALLET-001"]
+      },
+      {
+        "component_id": "KYC-001",
+        "name": "KYC identity verification (optional tier)",
+        "description": "Onfido SDK integration for document scan and liveness check for users opting into fiat on/off-ramp. Webhook handler persists verification status and unlocks higher transaction limits.",
+        "tech_stack": ["react_native", "onfido_sdk", "nodejs"],
+        "estimated_hours": 60,
+        "complexity": "medium",
+        "dependencies": []
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2023-007",
+    "client_metadata": { "name": "TalentHub", "sector": "saas", "country": "ES" },
+    "project_summary": "HR management platform with payroll integration, time tracking, and employee self-service portal",
+    "main_technology": "ruby_on_rails",
+    "year": 2023,
+    "total_estimated_hours": 520,
+    "components": [
+      {
+        "component_id": "EMP-001",
+        "name": "Employee records and org chart",
+        "description": "Core employee directory with customisable attribute profiles, reporting-line hierarchy, department management, and document vault (contracts, certificates). GDPR-compliant data retention policies.",
+        "tech_stack": ["ruby_on_rails", "postgresql"],
+        "estimated_hours": 120,
+        "complexity": "medium",
+        "dependencies": []
+      },
+      {
+        "component_id": "PAYROLL-001",
+        "name": "Payroll calculation and Nominasol integration",
+        "description": "Spanish payroll calculation engine (IRPF, Social Security contributions, overtime rules) with Nominasol XML export. Supports gross-to-net simulation and payslip PDF generation.",
+        "tech_stack": ["ruby_on_rails", "postgresql", "wicked_pdf"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["EMP-001"]
+      },
+      {
+        "component_id": "TIME-001",
+        "name": "Time and attendance tracking",
+        "description": "Clock-in/clock-out system compliant with Spanish RD-Ley 8/2019 (mandatory time logging). Supports NFC card, mobile geolocation, and web punch. Exports to Excel for labour inspections.",
+        "tech_stack": ["ruby_on_rails", "postgresql", "redis"],
+        "estimated_hours": 120,
+        "complexity": "medium",
+        "dependencies": ["EMP-001"]
+      },
+      {
+        "component_id": "LEAVE-001",
+        "name": "Leave and absence management",
+        "description": "Holiday, sick leave, and special leave request workflow with manager approval, calendar integration (Google/Outlook), accrual calculation, and collective agreement rule engine.",
+        "tech_stack": ["ruby_on_rails", "postgresql"],
+        "estimated_hours": 80,
+        "complexity": "low",
+        "dependencies": ["EMP-001", "TIME-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-007",
+    "client_metadata": { "name": "InsureTech", "sector": "finance", "country": "ES" },
+    "project_summary": "Digital claims processing platform for auto insurance with AI-assisted damage assessment",
+    "main_technology": "java_spring",
+    "year": 2024,
+    "total_estimated_hours": 600,
+    "components": [
+      {
+        "component_id": "CLAIM-001",
+        "name": "FNOL digital intake",
+        "description": "First Notice of Loss web/mobile form with photo upload, accident circumstances wizard, third-party details capture, and geolocation stamping. Integrates with TIREA network for insured policy lookup.",
+        "tech_stack": ["java_spring", "postgresql", "s3"],
+        "estimated_hours": 120,
+        "complexity": "medium",
+        "dependencies": []
+      },
+      {
+        "component_id": "DAMAGE-001",
+        "name": "AI damage assessment module",
+        "description": "Computer vision pipeline (Roboflow fine-tuned YOLO model) that classifies vehicle damage severity from uploaded photos and generates preliminary repair cost estimates using historical cost tables.",
+        "tech_stack": ["python_fastapi", "pytorch", "roboflow", "postgresql"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["CLAIM-001"]
+      },
+      {
+        "component_id": "SETTLE-001",
+        "name": "Claims settlement workflow engine",
+        "description": "BPMN workflow engine (Camunda) orchestrating adjuster assignment, reserve booking, repair shop network selection, payment disbursement, and case closure with full audit trail.",
+        "tech_stack": ["java_spring", "camunda", "postgresql"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["DAMAGE-001"]
+      },
+      {
+        "component_id": "FRAUD-001",
+        "name": "Fraud detection scoring",
+        "description": "Rule-based and ML (gradient boosting) fraud scoring at claim intake. Flags suspicious claims for manual review based on claimant history, network analysis, and anomalous metadata patterns.",
+        "tech_stack": ["python_fastapi", "scikit-learn", "postgresql"],
+        "estimated_hours": 80,
+        "complexity": "high",
+        "dependencies": ["CLAIM-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2022-008",
+    "client_metadata": { "name": "AgriSense", "sector": "industrial", "country": "ES" },
+    "project_summary": "Smart precision farming platform with IoT soil sensors and crop yield prediction models",
+    "main_technology": "python_fastapi",
+    "year": 2022,
+    "total_estimated_hours": 380,
+    "components": [
+      {
+        "component_id": "IOT-001",
+        "name": "Soil sensor data ingestion",
+        "description": "LoRaWAN gateway integration collecting soil moisture, temperature, pH, and NPK readings from field sensors every 15 minutes. Data validated and stored in InfluxDB time-series.",
+        "tech_stack": ["python", "lorawan", "influxdb", "pydantic"],
+        "estimated_hours": 100,
+        "complexity": "medium",
+        "dependencies": []
+      },
+      {
+        "component_id": "PRED-001",
+        "name": "Crop yield prediction model",
+        "description": "XGBoost regression model predicting end-of-season yield per field parcel using sensor history, weather API data (AEMET), and agronomic coefficients. Retraining pipeline runs post-harvest.",
+        "tech_stack": ["python", "xgboost", "airflow", "influxdb"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": ["IOT-001"]
+      },
+      {
+        "component_id": "IRRIG-001",
+        "name": "Automated irrigation recommendation",
+        "description": "Evapotranspiration-based irrigation scheduling using FAO-56 Penman-Monteith model. Pushes daily irrigation orders to field control units via MQTT. Accounts for rain forecast from weather API.",
+        "tech_stack": ["python", "mosquitto", "influxdb"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["IOT-001", "PRED-001"]
+      },
+      {
+        "component_id": "MAP-001",
+        "name": "Field map and parcel management",
+        "description": "React map interface (Mapbox GL) for drawing field parcels, overlaying sensor placement, visualising NDVI satellite imagery, and tracking crop rotation history per parcel.",
+        "tech_stack": ["react", "mapbox", "python_fastapi", "postgresql"],
+        "estimated_hours": 40,
+        "complexity": "low",
+        "dependencies": []
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2023-009",
+    "client_metadata": { "name": "TravelNow", "sector": "e-commerce", "country": "ES" },
+    "project_summary": "Online travel booking platform aggregating flights and hotels with dynamic package bundling",
+    "main_technology": "react_nodejs",
+    "year": 2023,
+    "total_estimated_hours": 640,
+    "components": [
+      {
+        "component_id": "SEARCH-002",
+        "name": "Flight and hotel search aggregator",
+        "description": "Multi-provider search layer calling Amadeus and Booking.com APIs concurrently. Normalises heterogeneous response formats, deduplicates results, and ranks by price/quality score.",
+        "tech_stack": ["nodejs", "express", "redis", "amadeus_api"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "BOOK-001",
+        "name": "Booking and reservation management",
+        "description": "Transactional booking engine with hold-and-commit pattern to reduce GDS charges. Manages itinerary state machine (pending, confirmed, ticketed, cancelled), sends e-tickets via email.",
+        "tech_stack": ["nodejs", "postgresql", "bull", "sendgrid"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": ["SEARCH-002"]
+      },
+      {
+        "component_id": "PAYMENT-001",
+        "name": "Payment processing and instalment plans",
+        "description": "Stripe and Bizum payment integration supporting full payment, 3-instalment deferred billing, and refund processing. PCI DSS SAQ-A compliant via hosted fields. Includes fraud velocity checks.",
+        "tech_stack": ["nodejs", "stripe", "postgresql"],
+        "estimated_hours": 120,
+        "complexity": "high",
+        "dependencies": ["BOOK-001"]
+      },
+      {
+        "component_id": "NOTIFY-001",
+        "name": "Trip notification and reminder service",
+        "description": "Event-driven notification service sending price drop alerts, check-in reminders, travel documents, and disruption notifications (flight delays via AviationStack API).",
+        "tech_stack": ["nodejs", "bull", "redis", "firebase_fcm"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["BOOK-001"]
+      },
+      {
+        "component_id": "PKG-001",
+        "name": "Dynamic package bundling engine",
+        "description": "Combinatorial search algorithm that pairs flight+hotel results to offer discounted dynamic packages. Applies commission markup rules per destination and season, with real-time availability checks.",
+        "tech_stack": ["nodejs", "redis", "postgresql"],
+        "estimated_hours": 40,
+        "complexity": "medium",
+        "dependencies": ["SEARCH-002", "BOOK-001"]
+      }
+    ]
+  },
+  {
+    "budget_id": "BUD-2024-008",
+    "client_metadata": { "name": "SecureOps", "sector": "saas", "country": "US" },
+    "project_summary": "Cloud-native SIEM platform ingesting security logs with real-time threat correlation and incident response automation",
+    "main_technology": "python_fastapi",
+    "year": 2024,
+    "total_estimated_hours": 680,
+    "components": [
+      {
+        "component_id": "LOG-001",
+        "name": "Log ingestion and normalisation",
+        "description": "Multi-source log collector supporting syslog, CEF, LEEF, and JSON formats from firewalls, EDR, cloud trail, and SaaS apps. Normalises to ECS schema and streams to OpenSearch.",
+        "tech_stack": ["python_fastapi", "kafka", "opensearch", "pydantic"],
+        "estimated_hours": 200,
+        "complexity": "high",
+        "dependencies": []
+      },
+      {
+        "component_id": "CORR-001",
+        "name": "Threat correlation engine",
+        "description": "Sigma-rule based detection engine evaluating normalised events against a library of 500+ MITRE ATT&CK-mapped detection rules. Generates alerts with severity scoring and MITRE technique tags.",
+        "tech_stack": ["python", "opensearch", "redis"],
+        "estimated_hours": 240,
+        "complexity": "high",
+        "dependencies": ["LOG-001"]
+      },
+      {
+        "component_id": "SOAR-001",
+        "name": "SOAR playbook automation",
+        "description": "Lightweight SOAR engine executing response playbooks (isolate host, block IP, revoke token) via integrations with CrowdStrike, Palo Alto, and Okta APIs. Playbooks defined as YAML DAGs.",
+        "tech_stack": ["python_fastapi", "celery", "redis", "postgresql"],
+        "estimated_hours": 160,
+        "complexity": "high",
+        "dependencies": ["CORR-001"]
+      },
+      {
+        "component_id": "VIZ-002",
+        "name": "Security operations dashboard",
+        "description": "React-based SOC dashboard with alert queue, timeline visualisation of attack chains, asset risk heatmap, and MTTR/MTTD KPI widgets. Supports analyst note-taking and triage workflows.",
+        "tech_stack": ["react", "d3js", "python_fastapi"],
+        "estimated_hours": 80,
+        "complexity": "medium",
+        "dependencies": ["CORR-001"]
+      }
+    ]
+  }
+]

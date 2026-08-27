@@ -5,7 +5,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routers import estimations
+from app.db.session import get_engine
+from app.embedding_pipeline.router import router as embeddings_router
+from app.routers import estimations, sessions
 
 
 def configure_logging() -> None:
@@ -41,12 +43,13 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     log.info("application_started", environment=settings.APP_ENV)
     yield
+    await get_engine().dispose()
     log.info("application_shutdown")
 
 
 app = FastAPI(
-    title="Software Estimation CAG Service",
-    description="AI-powered software estimation service using Cache Augmented Generation architecture",
+    title="Software Estimation Service",
+    description="AI-powered software estimation service with typed input and versioned prompts",
     version="0.1.0",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -62,6 +65,8 @@ app.add_middleware(
 )
 
 app.include_router(estimations.router)
+app.include_router(sessions.router)
+app.include_router(embeddings_router)
 
 
 @app.get("/health")

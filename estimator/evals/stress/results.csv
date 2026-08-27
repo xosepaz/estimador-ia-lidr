@@ -1,0 +1,73 @@
+scenario,attachment_size_kb,repeat,turn_index,session_id,enriched_transcript_chars,attachments_total_chars,messages_in_window,anchors_count,summary_chars,tokens_in,tokens_out,cost_usd,latency_ms,wall_clock_ms,cache_hit_kind,last_resolved_tier,latency_budget_passed,cost_budget_passed,memory_drift_passed,tracked_fact,error
+growing,0,0,1,486532a9-fcb5-4fe9-a841-d22c1a0c2fb3,156,0,2,0,0,5403,570,0.001152,8679,24014,none,default,False,True,,Nimbus,
+growing,0,0,2,486532a9-fcb5-4fe9-a841-d22c1a0c2fb3,108,0,4,0,0,6166,561,0.001262,9696,11321,none,default,False,True,True,Nimbus,
+growing,0,0,,,,,,,,,,,,,,,,,,Nimbus,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/486532a9-fcb5-4fe9-a841-d22c1a0c2fb3/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+growing,0,1,1,35fed3ed-bc52-42a2-be83-be78cef84e89,156,0,2,0,0,17586,1156,0.003331,18673,19960,none,default,False,True,,Nimbus,
+growing,0,1,2,35fed3ed-bc52-42a2-be83-be78cef84e89,108,0,4,0,0,6199,594,0.001286,8687,10850,none,default,False,True,True,Nimbus,
+growing,0,1,3,35fed3ed-bc52-42a2-be83-be78cef84e89,65,0,6,0,0,2945,294,0.000618,4363,5845,none,default,True,True,True,Nimbus,
+growing,0,1,,,,,,,,,,,,,,,,,,Nimbus,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/35fed3ed-bc52-42a2-be83-be78cef84e89/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+growing,0,2,,,,,,,,,,,,,,,,,,Nimbus,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/fc16cede-beff-4044-acd2-4ab88d8c706d/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+pivot,0,0,,,,,,,,,,,,,,,,,,Helios,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/499506c4-9659-4080-a433-517796078bca/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+pivot,0,1,1,3e99fd97-9eb2-458d-b0c5-a28a333bbddb,119,0,2,0,0,2169,80,0.000373,1742,3448,none,default,True,True,,Helios,
+pivot,0,1,2,3e99fd97-9eb2-458d-b0c5-a28a333bbddb,84,0,4,0,0,5704,553,0.001187,8510,9996,none,default,False,True,True,Helios,
+pivot,0,1,3,3e99fd97-9eb2-458d-b0c5-a28a333bbddb,67,0,6,0,0,6527,660,0.001375,9845,11535,none,default,False,True,True,Helios,
+pivot,0,1,4,3e99fd97-9eb2-458d-b0c5-a28a333bbddb,56,0,8,0,0,3071,335,0.000662,4628,6529,none,default,True,True,True,Helios,
+pivot,0,1,5,3e99fd97-9eb2-458d-b0c5-a28a333bbddb,158,0,10,0,0,8135,668,0.001621,10288,12216,none,default,False,True,True,Helios,
+pivot,0,1,6,3e99fd97-9eb2-458d-b0c5-a28a333bbddb,68,0,12,0,0,3885,330,0.000781,4599,6553,none,default,True,True,True,Helios,
+pivot,0,1,,,,,,,,,,,,,,,,,,Helios,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/3e99fd97-9eb2-458d-b0c5-a28a333bbddb/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+pivot,0,2,,,,,,,,,,,,,,,,,,Helios,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/135b1cc7-3a95-46db-9ec6-766bf7848526/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+contradiction,0,0,1,e13e9c89-155b-474d-abdf-c5bd6e9eda6a,124,0,2,0,0,2166,111,0.000391,2593,4436,none,default,True,True,,Atlas,
+contradiction,0,0,,,,,,,,,,,,,,,,,,Atlas,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/e13e9c89-155b-474d-abdf-c5bd6e9eda6a/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+contradiction,0,1,1,167199ed-882c-422b-8062-33c48da93642,124,0,2,0,0,2166,304,0.000507,4250,6151,none,default,True,True,,Atlas,
+contradiction,0,1,2,167199ed-882c-422b-8062-33c48da93642,47,0,4,0,0,2553,323,0.000577,3638,5094,none,default,True,True,True,Atlas,
+contradiction,0,1,3,167199ed-882c-422b-8062-33c48da93642,57,0,6,0,0,7063,690,0.001473,11008,12534,none,default,False,True,True,Atlas,
+contradiction,0,1,,,,,,,,,,,,,,,,,,Atlas,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/167199ed-882c-422b-8062-33c48da93642/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+contradiction,0,2,1,af56a3a8-8ebb-41e5-bdea-ca27510a673f,124,0,2,0,0,5362,556,0.001138,7889,9266,none,default,True,True,,Atlas,
+contradiction,0,2,2,af56a3a8-8ebb-41e5-bdea-ca27510a673f,47,0,4,0,0,2527,282,0.000548,4335,5728,none,default,True,True,True,Atlas,
+contradiction,0,2,3,af56a3a8-8ebb-41e5-bdea-ca27510a673f,57,0,6,0,0,2863,281,0.000598,6040,7439,none,default,True,True,True,Atlas,
+contradiction,0,2,4,af56a3a8-8ebb-41e5-bdea-ca27510a673f,57,0,8,0,0,7501,621,0.001498,8937,10528,none,default,False,True,True,Atlas,
+contradiction,0,2,5,af56a3a8-8ebb-41e5-bdea-ca27510a673f,88,0,10,0,0,23951,1336,0.004394,19591,21619,none,default,False,True,True,Atlas,
+contradiction,0,2,6,af56a3a8-8ebb-41e5-bdea-ca27510a673f,59,0,12,0,0,9133,681,0.001779,10069,11904,none,default,False,True,True,Atlas,
+contradiction,0,2,7,af56a3a8-8ebb-41e5-bdea-ca27510a673f,71,0,12,0,722,4398,326,0.000855,6132,10882,none,default,True,True,True,Atlas,
+contradiction,0,2,,,,,,,,,,,,,,,,,,Atlas,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/af56a3a8-8ebb-41e5-bdea-ca27510a673f/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+growing,20,0,,,,,,,,,,,,,,,,,,Nimbus,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/e7e1f7b9-0563-44be-b72d-3cf20dcb19b8/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+growing,20,1,,,,,,,,,,,,,,,,,,Nimbus,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/1a3b8444-c9b9-4960-9c8a-0d792d416bb4/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+pivot,20,0,1,5b4d50ab-53ea-4eca-90da-763c2087899d,20911,20731,2,0,0,12782,684,0.002328,9697,11520,none,default,False,True,,Helios,
+pivot,20,0,2,5b4d50ab-53ea-4eca-90da-763c2087899d,20876,20731,4,0,0,9899,98,0.001544,1938,7091,none,default,True,True,True,Helios,
+pivot,20,0,,,,,,,,,,,,,,,,,,Helios,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/5b4d50ab-53ea-4eca-90da-763c2087899d/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+pivot,20,1,1,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20911,20731,2,0,0,31562,1076,0.00538,17797,20641,none,default,False,True,,Helios,
+pivot,20,1,2,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20876,20731,4,0,0,9838,104,0.001538,10038,13144,none,default,False,True,True,Helios,
+pivot,20,1,3,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20859,20731,6,0,0,28419,608,0.004628,33241,36636,none,default,False,True,True,Helios,
+pivot,20,1,4,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20848,20731,8,0,0,17685,99,0.002712,6433,10233,none,default,True,True,True,Helios,
+pivot,20,1,5,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20950,20731,10,0,0,21544,268,0.003392,3866,5706,none,default,True,True,True,Helios,
+pivot,20,1,6,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20860,20731,12,0,0,25403,275,0.003975,4997,6894,none,default,True,True,True,Helios,
+pivot,20,1,7,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20855,20731,12,0,882,29381,278,0.004574,6402,23254,none,default,True,True,True,Helios,
+pivot,20,1,7,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20860,20731,12,0,1443,29593,307,0.004623,4768,25106,none,default,True,True,True,Helios,
+pivot,20,1,7,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20857,20731,12,0,1654,29902,274,0.00465,13787,28953,none,default,False,True,True,Helios,
+pivot,20,1,7,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20855,20731,12,0,1818,29910,281,0.004655,11975,19502,none,default,False,True,True,Helios,
+pivot,20,1,7,9f2ca2c0-4259-4f58-9962-68965a5b7b54,20828,20731,12,0,1823,61267,548,0.009519,11646,23497,none,default,False,True,True,Helios,
+pivot,20,1,,,,,,,,,,,,,,,,,,Helios,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/9f2ca2c0-4259-4f58-9962-68965a5b7b54/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+contradiction,20,0,,,,,,,,,,,,,,,,,,Atlas,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/1f43e20a-14e9-496a-9cab-a68e3d2412d2/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+contradiction,20,1,,,,,,,,,,,,,,,,,,Atlas,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/56732b19-7741-4f5b-bccf-b803cb20c3c1/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+growing,100,0,,,,,,,,,,,,,,,,,,Nimbus,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/33e3e3a9-6b52-457c-91f9-08f7d9500076/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+pivot,100,0,,,,,,,,,,,,,,,,,,Helios,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/ded6062d-084d-45d0-aa67-9565e24fbc4e/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"
+contradiction,100,0,1,d4860e7c-12a2-4f41-bc1d-a1c31125a014,60186,60000,2,0,0,26486,642,0.004358,10914,13448,none,default,False,True,,Atlas,
+contradiction,100,0,,,,,,,,,,,,,,,,,,Atlas,"HTTPStatusError: Server error '502 Bad Gateway' for url 'http://localhost:8123/sessions/d4860e7c-12a2-4f41-bc1d-a1c31125a014/estimate'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Stat"

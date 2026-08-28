@@ -76,6 +76,12 @@ class Settings(BaseSettings):
     # latencies.
     RERANKER_MODEL: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 
+    # --- Session 13 fields (LangGraph + Logfire observability) ---
+    # Optional: without a token, Logfire still produces real spans (one per
+    # graph node) rendered to the console instead of shipped to the cloud
+    # dashboard — see app/main.py's lifespan.
+    LOGFIRE_TOKEN: str | None = None
+
     @model_validator(mode="after")
     def validate_at_least_one_api_key(self) -> "Settings":
         """LiteLLM may try either provider via fallback, so we require at least one key."""

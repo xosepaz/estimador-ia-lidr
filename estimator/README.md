@@ -415,4 +415,23 @@ Traza real completa (`sample_transcript_complex.txt`, `gpt-5`) en [`exercises/se
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking), la Sesión 11 (citación verificable por línea + evaluación RAGAS) y la Sesión 12 (agente manual con tools de búsqueda y cálculo; validate_estimate y la comparativa con el pipeline fijo quedan para la Sesión 12 en directo).
+## Sesión 13 — El flujo de estimación como grafo de LangGraph
+
+`app/generation/graph/` reexpresa el flujo como un `StateGraph` explícito de cinco nodos (`extract_requirements → classify_components → search_budgets → generate_estimate → validate_and_consolidate`), secuencial, con estado tipado (`EstimationState`, con `budget_matches`/`errors` como campos acumuladores `operator.add`) y persistencia real en el mismo Postgres del proyecto vía `AsyncPostgresSaver` (crea sus propias tablas `checkpoints`/`checkpoint_writes`/`checkpoint_blobs`, conviven con `documents`/`chunks` de pgvector sin tocarlas). Incluye el Nivel 3 opcional: una arista condicional real (no solo un string de `status`) separa el final en `finalize_validated`/`finalize_needs_review`.
+
+Nuevo endpoint, mismo contrato de siempre:
+
+```bash
+curl -X POST http://localhost:8000/graph/estimate \
+  -H "Content-Type: application/json" \
+  -d '{"transcript": "..."}'
+# -> {"estimate": {...}, "status": "validated" | "needs_review", "thread_id": "..."}
+```
+
+Instrumentado con Logfire (`instrument_fastapi` + `instrument_asyncpg` + `instrument_httpx`, esto último captura las llamadas a la Responses API) — un span por nodo, funciona sin cuenta de Logfire (`send_to_logfire="if-token-present"`, los spans se ven igual por consola). Traza real completa sobre `sample_transcript_complex.txt` en [`exercises/session-13/graph_trace_complex.txt`](exercises/session-13/graph_trace_complex.txt).
+
+Dos hallazgos honestos documentados en [`app/generation/graph/SESSION_13_REPORT.md`](app/generation/graph/SESSION_13_REPORT.md): (1) el nodo `classify_components` (una sola llamada, sin la iteración que sí tenía el agente de la Sesión 12) sobre-segmentó el mismo proyecto en 6 componentes en vez de los 4 correctos; (2) `psycopg` async es incompatible con el `ProactorEventLoop` por defecto de Windows — arreglado haciendo la conexión del checkpointer perezosa (solo al primer uso real, no en el arranque de la app) para que no rompiera el resto de la suite de tests.
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking), la Sesión 11 (citación verificable por línea + evaluación RAGAS), la Sesión 12 (agente manual con tools de búsqueda y cálculo) y la Sesión 13 (flujo como grafo de LangGraph con persistencia y observabilidad; paralelismo con la Send API, manejo de errores avanzado e intervención humana quedan para la Sesión 13 en directo).

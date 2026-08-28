@@ -1,0 +1,108 @@
+{
+  "estimate": {
+    "query": "Estimate for building a multi-vendor online marketplace with product catalog, shopping cart, checkout, and dynamic pricing across vendors.",
+    "lines": [
+      {
+        "component": "Shopping cart and checkout flow",
+        "hours": 200.0,
+        "rationale": "Estimated hours based on historical budget for shopping cart and checkout flow with high complexity.",
+        "grounded": true,
+        "sources": [
+          {
+            "chunk_id": "10",
+            "document_id": "3",
+            "evidence": "Estimated hours: 200"
+          }
+        ]
+      },
+      {
+        "component": "Product catalog service",
+        "hours": 180.0,
+        "rationale": "Estimated hours based on historical budget for product catalog service with medium complexity.",
+        "grounded": true,
+        "sources": [
+          {
+            "chunk_id": "9",
+            "document_id": "3",
+            "evidence": "Estimated hours: 180"
+          }
+        ]
+      },
+      {
+        "component": "Dynamic pricing and promotions engine",
+        "hours": 120.0,
+        "rationale": "Estimated hours based on historical budget for dynamic pricing engine with high complexity.",
+        "grounded": true,
+        "sources": [
+          {
+            "chunk_id": "12",
+            "document_id": "3",
+            "evidence": "Estimated hours: 120"
+          }
+        ]
+      },
+      {
+        "component": "Full-text product search with faceted filters",
+        "hours": 140.0,
+        "rationale": "Estimated hours based on historical budget for full-text search with medium complexity.",
+        "grounded": true,
+        "sources": [
+          {
+            "chunk_id": "11",
+            "document_id": "3",
+            "evidence": "Estimated hours: 140"
+          }
+        ]
+      },
+      {
+        "component": "React storefront",
+        "hours": 80.0,
+        "rationale": "Estimated hours based on historical budget for React storefront with medium complexity.",
+        "grounded": true,
+        "sources": [
+          {
+            "chunk_id": "13",
+            "document_id": "3",
+            "evidence": "Estimated hours: 80"
+          }
+        ]
+      }
+    ],
+    "summary": "Total estimate includes Shopping cart and checkout flow (200 hours), Product catalog service (180 hours), Dynamic pricing and promotions engine (120 hours), Full-text product search (140 hours), and React storefront (80 hours)."
+  },
+  "citation_report": {
+    "request_id": "example-run-2026-08-28",
+    "total_lines": 5,
+    "grounded_lines": 5,
+    "dangling_citation_lines": 0,
+    "insufficient_context_lines": 0,
+    "integrity_violation_lines": 0,
+    "verdicts": [
+      {
+        "component": "Shopping cart and checkout flow",
+        "status": "grounded",
+        "detail": ""
+      },
+      {
+        "component": "Product catalog service",
+        "status": "grounded",
+        "detail": ""
+      },
+      {
+        "component": "Dynamic pricing and promotions engine",
+        "status": "grounded",
+        "detail": ""
+      },
+      {
+        "component": "Full-text product search with faceted filters",
+        "status": "grounded",
+        "detail": ""
+      },
+      {
+        "component": "React storefront",
+        "status": "grounded",
+        "detail": ""
+      }
+    ]
+  }
+}

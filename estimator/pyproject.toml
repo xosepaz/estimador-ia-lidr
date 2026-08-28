@@ -31,6 +31,14 @@ dependencies = [
     "asyncpg>=0.29",
     "pgvector>=0.3",
     "alembic>=1.13",
+    "ragas==0.2.15",
+    # Pinned below the version where langchain-community dropped its
+    # chat_models.vertexai submodule (moved to the standalone
+    # langchain-google-vertexai package): ragas 0.2.x's `llms/base.py` still
+    # imports it unconditionally at module load time, so a newer
+    # langchain-community breaks `import ragas` outright even though this
+    # project never touches Vertex AI.
+    "langchain-community>=0.3,<0.3.20",
 ]
 
 [dependency-groups]

@@ -370,4 +370,20 @@ uv run python scripts/golden_set_eval.py
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector) y la Sesión 10 (búsqueda híbrida + reranking; índices vectoriales, expansión de consultas y filtrado por metadata quedan para la Sesión 11 en directo).
+## Sesión 11 — Citación verificable a nivel de línea + baseline RAGAS
+
+`app/generation/rag/generator.py` genera una `Estimate` (línea a línea, vía OpenAI Responses API — `client.responses.parse`) sobre el contexto recuperado por el pipeline de la Sesión 10. Cada `EstimateLineItem` lleva `grounded: bool` y `sources: list[SourceReference]` (`chunk_id`, `document_id`, `evidence` verbatim) — no una citación global a nivel de estimación.
+
+`app/generation/rag/citations.py::verify_citations` recorre cada línea y comprueba, contra el conjunto real de `chunk_id`s recuperados, que ninguna cita apunta a una fuente inventada (**dangling citation**) y que ninguna línea `grounded=false` carga horas o fuentes fantasma. Probado con una consulta real (todas las líneas fundamentadas), con una citación colgante inyectada a propósito (detectada), y con una consulta fuera del corpus (`grounded=false`, `hours=0`, sin inventar cifra). Detalle completo en [`app/generation/rag/SESSION_11_REPORT.md`](app/generation/rag/SESSION_11_REPORT.md).
+
+### Evaluación RAGAS
+
+```bash
+uv run python scripts/ragas_eval.py
+```
+
+El golden set de la Sesión 10 (`scripts/golden_set_eval.py`) se extiende con un `ground_truth` por consulta. Las cuatro métricas de RAGAS (`faithfulness`, `answer_relevancy`, `context_precision`, `context_recall`) para las 5 consultas + media están en el mismo informe — resumen: 0.79 / 0.48 / 0.85 / 0.90 de media; `answer_relevancy` es sorprendentemente bajo (probable artefacto de formato de la respuesta) y la consulta que exige cubrir dos presupuestos históricos a la vez es la más débil en `faithfulness` y `context_recall`.
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking) y la Sesión 11 (citación verificable por línea + evaluación RAGAS; detección de alucinaciones y el pipeline de evaluación completo quedan para la Sesión 11 en directo).

@@ -32,6 +32,12 @@ class GoldenQuery:
     label: str
     query: str
     relevant_budget_ids: set[str]
+    # Session 11, Parte 2.1: reference estimate for RAGAS's ground_truth input.
+    # Written in Spanish (the golden set's prose is allowed to be, per the
+    # exercise) directly off the real historical hours in the relevant
+    # budget(s) above — the same precedent-based reasoning an expert would
+    # actually use, not an independently invented number.
+    ground_truth: str = ""
 
 
 # Hand-annotated against the actual 15-budget/62-chunk corpus (data/budgets_sample.json)
@@ -45,6 +51,13 @@ GOLDEN_SET = [
             "shopping cart, checkout and dynamic pricing across vendors."
         ),
         relevant_budget_ids={"BUD-2023-003"},
+        ground_truth=(
+            "Estimación esperada (~720h), basada en el precedente BUD-2023-003: "
+            "catálogo de producto (~180h), carrito y checkout con múltiples pasarelas "
+            "de pago (~200h), búsqueda full-text con filtros facetados (~140h), motor "
+            "de precios dinámicos y promociones (~120h), y storefront React con SSR/SEO "
+            "(~80h)."
+        ),
     ),
     GoldenQuery(
         label="mobile banking auth",
@@ -53,6 +66,12 @@ GOLDEN_SET = [
             "PSD2 compliance and secure API access for European customers."
         ),
         relevant_budget_ids={"BUD-2024-001"},
+        ground_truth=(
+            "Estimación esperada (~480h), basada en el precedente BUD-2024-001: "
+            "backend de autenticación OAuth 2.0 (~120h), servicio de iniciación de "
+            "pagos PSD2 (~200h), notificaciones push (~80h) y auditoría/reporting de "
+            "cumplimiento normativo (~80h)."
+        ),
     ),
     GoldenQuery(
         label="IoT sensor monitoring",
@@ -63,6 +82,14 @@ GOLDEN_SET = [
         # Same technical pattern (IoT sensors -> real-time ingestion -> predictive
         # model) shows up in two different domains: factory floor and farming.
         relevant_budget_ids={"BUD-2024-003", "BUD-2022-008"},
+        ground_truth=(
+            "Estimación esperada (~380-420h), apoyada en dos precedentes con el mismo "
+            "patrón (ingesta de sensores + modelo predictivo): BUD-2024-003 (planta "
+            "industrial: ingesta MQTT ~120h, detección de anomalías ~160h, dashboard "
+            "~80h, informes ~40h) y BUD-2022-008 (agro: ingesta de sensores de suelo "
+            "~100h, modelo de predicción de cosecha ~160h, recomendación de riego "
+            "~80h, gestión de parcelas ~40h)."
+        ),
     ),
     GoldenQuery(
         label="SaaS event risk-scoring",
@@ -71,6 +98,15 @@ GOLDEN_SET = [
             "surfaces real-time risk scores or alerts to business users."
         ),
         relevant_budget_ids={"BUD-2024-005", "BUD-2024-008"},
+        ground_truth=(
+            "Estimación esperada (~500-680h), apoyada en dos precedentes con el mismo "
+            "patrón (ingesta de eventos/logs + modelo de riesgo + alertas): "
+            "BUD-2024-005 (analítica SaaS: ingesta de eventos ~160h, modelo de "
+            "predicción de churn ~200h, visualización de métricas ~120h, alertas "
+            "~80h) y BUD-2024-008 (SIEM: ingesta y normalización de logs ~200h, motor "
+            "de correlación de amenazas ~240h, automatización SOAR ~160h, dashboard "
+            "de operaciones de seguridad ~80h)."
+        ),
     ),
     GoldenQuery(
         label="fleet GPS tracking",
@@ -79,6 +115,12 @@ GOLDEN_SET = [
             "routes for last-mile delivery efficiency."
         ),
         relevant_budget_ids={"BUD-2023-004"},
+        ground_truth=(
+            "Estimación esperada (~640h), basada en el precedente BUD-2023-004: "
+            "ingesta de datos GPS (~160h), motor de optimización de rutas (~240h), "
+            "backend de la app móvil del conductor (~120h) e informes/analítica de "
+            "KPIs (~120h)."
+        ),
     ),
 ]
 

@@ -386,4 +386,33 @@ El golden set de la Sesión 10 (`scripts/golden_set_eval.py`) se extiende con un
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking) y la Sesión 11 (citación verificable por línea + evaluación RAGAS; detección de alucinaciones y el pipeline de evaluación completo quedan para la Sesión 11 en directo).
+## Sesión 12 — Agente construido a mano sobre la Responses API
+
+`app/generation/agentic/` implementa un bucle agéntico manual (sin framework) sobre `client.responses.create` (`gpt-5`, `reasoning.effort="medium"`): el propio código recorre `response.output` buscando `function_call`, ejecuta la tool, devuelve un `function_call_output` con el mismo `call_id`, y vuelve a llamar encadenando con `previous_response_id` — nada de dejar que la API encadene las llamadas por su cuenta, porque eso escondería la traza.
+
+Dos tools (`app/generation/agentic/tools.py`), ambas envolviendo infraestructura ya existente:
+- **`search_budgets`** — envuelve el retriever híbrido+reranking de las Sesiones 09-10 (`app.generation.rag.retrieval.pipeline.retrieve`), no lo reimplementa.
+- **`calculate_estimate`** — función determinista de Python (mediana + 15% de contingencia), sin llamada al LLM; un componente sin precedentes históricos se marca `unbudgeted` en vez de inventarle una cifra.
+
+```bash
+uv run python -c "
+import asyncio
+from app.db.session import get_sessionmaker
+from app.generation.agentic.agent import run_agent
+
+async def main():
+    transcript = open('exercises/session-12/sample_transcript_complex.txt', encoding='utf-8').read()
+    async with get_sessionmaker()() as session:
+        result = await run_agent(session, transcript=transcript, model='gpt-5', reasoning_effort='medium')
+        print(result.render_trace())
+        print(result.final_text)
+
+asyncio.run(main())
+"
+```
+
+Traza real completa (`sample_transcript_complex.txt`, `gpt-5`) en [`exercises/session-12/agent_trace_complex.txt`](exercises/session-12/agent_trace_complex.txt): identifica los 4 componentes del proyecto, lanza 4 llamadas a `search_budgets` **en paralelo dentro de una misma iteración** (decisión propia del modelo), llama a `calculate_estimate` una vez con los 4 y termina en 2 iteraciones. Análisis, el bug real encontrado (reranker recargado por cada llamada — mismo problema que en la Sesión 10, arreglado igual) y un hallazgo honesto sobre variabilidad entre ejecuciones en [`app/generation/agentic/SESSION_12_REPORT.md`](app/generation/agentic/SESSION_12_REPORT.md).
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking), la Sesión 11 (citación verificable por línea + evaluación RAGAS) y la Sesión 12 (agente manual con tools de búsqueda y cálculo; validate_estimate y la comparativa con el pipeline fijo quedan para la Sesión 12 en directo).

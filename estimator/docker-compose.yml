@@ -39,6 +39,7 @@ services:
       - ./data:/app/data
       - ./scripts:/app/scripts
       - ./query_examples.py:/app/query_examples.py
+      - ./exercises:/app/exercises
 
     # Override the default CMD to enable auto-reload on file changes.
     # Remove --reload for production deployments.

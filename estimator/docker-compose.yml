@@ -12,10 +12,34 @@ services:
     env_file:
       - .env
 
+    # Override REDIS_URL for the in-network Redis service, and point
+    # DATABASE_URL at the in-network Postgres. Both .env values are meant
+    # for running uvicorn outside Docker.
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql+asyncpg://estimator:estimator@estimator-postgres:5432/estimator
+
+    depends_on:
+      redis:
+        condition: service_healthy
+      estimator-postgres:
+        condition: service_healthy
+
     # Bind-mount the app/ directory so code changes are reflected immediately
-    # inside the container without rebuilding the image.
+    # inside the container without rebuilding the image. Tests too, so we can
+    # run `pytest` against the live container during development. Session 8
+    # adds alembic/ + alembic.ini (so `docker compose run --rm estimator
+    # alembic upgrade head` works), data/ (sample corpus) and
+    # query_examples.py — none of these are baked into the Dockerfile image.
     volumes:
       - ./app:/app/app
+      - ./tests:/app/tests
+      - ./alembic:/app/alembic
+      - ./alembic.ini:/app/alembic.ini
+      - ./data:/app/data
+      - ./scripts:/app/scripts
+      - ./query_examples.py:/app/query_examples.py
+      - ./exercises:/app/exercises
 
     # Override the default CMD to enable auto-reload on file changes.
     # Remove --reload for production deployments.
@@ -30,3 +54,53 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+
+  redis:
+    # Redis Stack bundles the RediSearch + RedisJSON modules that redisvl uses
+    # to do vector similarity queries for the semantic cache. The vanilla
+    # ``redis:7-alpine`` image does NOT ship these modules.
+    image: redis/redis-stack:7.4.0-v0
+    container_name: estimator-redis
+    ports:
+      - "6379:6379"
+      - "8001:8001"  # RedisInsight UI (handy during the live demo)
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  estimator-postgres:
+    # Postgres 16 with the pgvector extension precompiled — CREATE EXTENSION
+    # vector just works, no manual build step.
+    #
+    # Named "estimator-postgres" (not "postgres") and mapped to host port
+    # 5433: the root docker-compose.yml pulls in both estimator/ and
+    # estimator-web/ via `include:`, and estimator-web already declares its
+    # own `postgres` service (Rails' DB, port 5432, plain postgres:16-alpine,
+    # unrelated to pgvector). `include:` forbids two included files from
+    # declaring the same resource name, so this one needs a distinct name,
+    # container_name, volume and host port.
+    image: pgvector/pgvector:pg16
+    container_name: estimator-postgres
+    environment:
+      POSTGRES_DB: estimator
+      POSTGRES_USER: estimator
+      POSTGRES_PASSWORD: estimator
+    ports:
+      - "5433:5432"
+    volumes:
+      - estimator_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estimator -d estimator"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  estimator_postgres_data:

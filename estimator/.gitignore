@@ -23,3 +23,13 @@ venv/
 # IDEs
 .idea/
 .vscode/
+
+# Session guides / docs
+docs/
+
+# Stress test artifacts. The PDF fixtures are deterministic and regenerated
+# by build_pdfs.py, so they don't need to be committed. results.csv is the
+# opposite: it's the Session 6 exercise's actual deliverable (alongside
+# REPORT.md), so it must NOT be ignored.
+evals/stress/fixtures/*.pdf
+evals/stress/smoke.csv

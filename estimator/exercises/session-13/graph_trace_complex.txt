@@ -1,0 +1,98 @@
+estimator  | INFO:     Will watch for changes in these directories: ['/app']
+estimator  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+estimator  | INFO:     Started reloader process [1] using WatchFiles
+estimator  | /app/.venv/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+estimator  |   from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+estimator  | INFO:     Started server process [8]
+estimator  | INFO:     Waiting for application startup.
+estimator  | INFO:     Application startup complete.
+estimator  | [2m2026-08-28T12:22:50.211638Z[0m [[32m[1minfo     [0m] [1mapplication_started           [0m [36menvironment[0m=[35mdevelopment[0m
+estimator  | INFO:     127.0.0.1:33278 - "GET /health HTTP/1.1" 200 OK
+estimator  | INFO:     172.18.0.1:42026 - "GET /health HTTP/1.1" 200 OK
+estimator  | 12:23:04.111 node: extract_requirements
+estimator  | 12:23:04.379   POST api.openai.com/v1/responses
+estimator  | 12:23:20.357   requirements_extracted
+estimator  | 12:23:20.359 node: classify_components
+estimator  | 12:23:20.365   POST api.openai.com/v1/responses
+estimator  | INFO:     127.0.0.1:38288 - "GET /health HTTP/1.1" 200 OK
+estimator  | 12:23:31.930   components_classified
+estimator  | 12:23:31.936 node: search_budgets
+estimator  | 12:23:31.942   POST api.openai.com/v1/embeddings
+estimator  | 12:23:32.490   BEGIN;
+estimator  | 12:23:32.492   select pg_catalog.version()
+estimator  | 12:23:32.493   select current_schema()
+estimator  | 12:23:32.494   show transaction isolation level
+estimator  | 12:23:32.495   show standard_conforming_strings
+estimator  | 12:23:32.496   ROLLBACK;
+estimator  | 12:23:32.503   BEGIN;
+estimator  | 12:23:32.510   SELECT chunks.id,…S distance FROM chunks
+estimator  | 12:23:32.518   SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | 12:23:42.286   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/modules.json
+estimator  | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+estimator  | 12:23:42.476   GET huggingface.co/api/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+estimator  | 12:23:42.617   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/config.json
+estimator  | 12:23:42.749   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/config.json
+estimator  | 12:23:42.776   GET huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/config.json
+estimator  | 12:23:42.797   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/adapter_config.json
+estimator  | 12:23:42.935   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/config.json
+estimator  | 12:23:43.067   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/config.json
+estimator  | 12:23:43.126   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/model.safetensors
+estimator  | 12:23:43.314   GET huggingface.co/api/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/xet-read-token/1427fd652930e4ba29e8149678df786c240d8825
+estimator  | Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 115/201 [00:00<00:00, 1145.89it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1743.32it/s]
+estimator  | 12:23:53.614   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/processor_config.json
+estimator  | 12:23:53.799   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/preprocessor_config.json
+estimator  | 12:23:53.943   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/video_preprocessor_config.json
+estimator  | 12:23:54.076   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/preprocessor_config.json
+estimator  | 12:23:54.224   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/tokenizer_config.json
+estimator  | 12:23:54.352   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/tokenizer_config.json
+estimator  | 12:23:54.390   GET huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/tokenizer_config.json
+estimator  | 12:23:54.408   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/config.json
+estimator  | 12:23:54.533   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/config.json
+estimator  | 12:23:54.555   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/config.json
+estimator  | 12:23:54.680   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/config.json
+estimator  | 12:23:54.697   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/tokenizer_config.json
+estimator  | 12:23:54.830   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/tokenizer_config.json
+estimator  | 12:23:54.857   GET huggingface.co/api/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/main/additional_chat_templates ? expand='false' & recursive='false'
+estimator  | 12:23:54.997   GET huggingface.co/api/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/main ? expand='false' & recursive='true'
+estimator  | 12:23:55.148   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/sentencepiece.bpe.model
+estimator  | 12:23:56.305   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/tokenizer.json
+estimator  | 12:23:57.205   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/added_tokens.json
+estimator  | 12:23:57.345   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/special_tokens_map.json
+estimator  | 12:23:57.498   HEAD huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/special_tokens_map.json
+estimator  | 12:23:57.521   GET huggingface.co/api/resolve-cache/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/1427fd652930e4ba29e8149678df786c240d8825/special_tokens_map.json
+estimator  | 12:23:57.546   HEAD huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/resolve/main/chat_template.jinja
+estimator  | 12:23:59.689   GET huggingface.co/api/models/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
+estimator  | [2m2026-08-28T12:23:59.839963Z[0m [[32m[1minfo     [0m] [1mreranker_loaded               [0m [36mload_ms[0m=[35m17560[0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m
+estimator  | [2m2026-08-28T12:24:01.304348Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1464[0m
+estimator  | 12:24:01.305   POST api.openai.com/v1/embeddings
+estimator  | 12:24:01.574   SELECT chunks.id,…S distance FROM chunks
+estimator  | INFO:     127.0.0.1:47896 - "GET /health HTTP/1.1" 200 OK
+estimator  | 12:24:01.578   SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-08-28T12:24:02.849936Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1269[0m
+estimator  | 12:24:02.850   POST api.openai.com/v1/embeddings
+estimator  | 12:24:03.017   SELECT chunks.id,…S distance FROM chunks
+estimator  | 12:24:03.031   SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-08-28T12:24:04.316484Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1283[0m
+estimator  | 12:24:04.317   POST api.openai.com/v1/embeddings
+estimator  | 12:24:04.504   SELECT chunks.id,…S distance FROM chunks
+estimator  | 12:24:04.511   SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-08-28T12:24:05.797271Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1280[0m
+estimator  | 12:24:05.798   POST api.openai.com/v1/embeddings
+estimator  | 12:24:05.997   SELECT chunks.id,…S distance FROM chunks
+estimator  | 12:24:06.004   SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-08-28T12:24:07.379327Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1374[0m
+estimator  | 12:24:07.380   POST api.openai.com/v1/embeddings
+estimator  | 12:24:07.544   SELECT chunks.id,…S distance FROM chunks
+estimator  | 12:24:07.547   SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-08-28T12:24:08.986407Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1424[0m
+estimator  | 12:24:08.986   ROLLBACK;
+estimator  | 12:24:08.987   budgets_searched
+estimator  | 12:24:08.989 node: generate_estimate
+estimator  | 12:24:08.989   estimate_generated
+estimator  | 12:24:08.991 node: validate_and_consolidate
+estimator  | 12:24:08.991   estimate_validated
+estimator  | 12:24:08.993 node: finalize_validated
+estimator  | 12:24:08.994   estimate_finalized
+estimator  | [2m2026-08-28T12:24:09.009844Z[0m [[32m[1minfo     [0m] [1mgraph_estimation_completed    [0m [36mstatus[0m=[35mvalidated[0m [36mthread_id[0m=[35mb01cdca0-a32a-4be5-88e9-b5652508ce43[0m
+estimator  | INFO:     172.18.0.1:37140 - "POST /graph/estimate HTTP/1.1" 200 OK
+estimator  | INFO:     127.0.0.1:46474 - "GET /health HTTP/1.1" 200 OK

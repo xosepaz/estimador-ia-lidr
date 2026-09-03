@@ -1,0 +1,98 @@
+estimator  | WARNING:  WatchFiles detected changes in 'app/generation/graph/supervisor/agents.py'. Reloading...
+estimator  | INFO:     Shutting down
+estimator  | INFO:     Waiting for application shutdown.
+estimator  | [2m2026-09-03T15:15:21.391586Z[0m [[32m[1minfo     [0m] [1mapplication_shutdown          [0m
+estimator  | INFO:     Application shutdown complete.
+estimator  | INFO:     Finished server process [9]
+estimator  | /app/.venv/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+estimator  |   from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+estimator  | INFO:     Started server process [251]
+estimator  | INFO:     Waiting for application startup.
+estimator  | [2m2026-09-03T15:15:28.124554Z[0m [[32m[1minfo     [0m] [1mapplication_started           [0m [36menvironment[0m=[35mdevelopment[0m
+estimator  | INFO:     Application startup complete.
+estimator  | INFO:     127.0.0.1:38878 - "GET /health HTTP/1.1" 200 OK
+estimator  | WARNING:  WatchFiles detected changes in 'app/generation/graph/supervisor/agents.py'. Reloading...
+estimator  | INFO:     Shutting down
+estimator  | INFO:     Waiting for application shutdown.
+estimator  | [2m2026-09-03T15:15:28.932993Z[0m [[32m[1minfo     [0m] [1mapplication_shutdown          [0m
+estimator  | INFO:     Application shutdown complete.
+estimator  | INFO:     Finished server process [251]
+estimator  | /app/.venv/lib/python3.11/site-packages/langgraph/checkpoint/base/__init__.py:17: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+estimator  |   from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+estimator  | INFO:     Started server process [272]
+estimator  | INFO:     Waiting for application startup.
+estimator  | INFO:     Application startup complete.
+estimator  | [2m2026-09-03T15:15:35.382856Z[0m [[32m[1minfo     [0m] [1mapplication_started           [0m [36menvironment[0m=[35mdevelopment[0m
+estimator  | INFO:     172.18.0.1:55164 - "GET /health HTTP/1.1" 200 OK
+estimator  | 15:15:43.833 POST api.openai.com/v1/responses
+estimator  | [2m2026-09-03T15:15:46.842453Z[0m [[32m[1minfo     [0m] [1msupervisor_routed             [0m [36mgoto[0m=[35mrequirements_extractor[0m [36msource[0m=[35mllm[0m [36mstep[0m=[35m1[0m
+estimator  | 15:15:46.849 POST api.openai.com/v1/responses
+estimator  | INFO:     127.0.0.1:44672 - "GET /health HTTP/1.1" 200 OK
+estimator  | 15:16:23.184 POST api.openai.com/v1/responses
+estimator  | [2m2026-09-03T15:16:27.594669Z[0m [[32m[1minfo     [0m] [1msupervisor_routed             [0m [36mgoto[0m=[35mbudget_searcher[0m [36msource[0m=[35mllm[0m [36mstep[0m=[35m2[0m
+estimator  | 15:16:27.604 POST api.openai.com/v1/embeddings
+estimator  | 15:16:28.237 BEGIN;
+estimator  | 15:16:28.239 select pg_catalog.version()
+estimator  | 15:16:28.241 select current_schema()
+estimator  | 15:16:28.242 show transaction isolation level
+estimator  | 15:16:28.243 show standard_conforming_strings
+estimator  | 15:16:28.243 ROLLBACK;
+estimator  | 15:16:28.250 BEGIN;
+estimator  | 15:16:28.257 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:28.263 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:42.356877Z[0m [[32m[1minfo     [0m] [1mreranker_loaded               [0m [36mload_ms[0m=[35m5180[0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m
+estimator  | [2m2026-09-03T15:16:43.731230Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1374[0m
+estimator  | [2m2026-09-03T15:16:43.731722Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:43.733 POST api.openai.com/v1/embeddings
+estimator  | 15:16:43.988 SELECT chunks.id,…S distance FROM chunks
+estimator  | INFO:     127.0.0.1:60646 - "GET /health HTTP/1.1" 200 OK
+estimator  | 15:16:43.995 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:45.398421Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1401[0m
+estimator  | [2m2026-09-03T15:16:45.398930Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:45.400 POST api.openai.com/v1/embeddings
+estimator  | 15:16:45.597 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:45.603 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:47.023757Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1419[0m
+estimator  | [2m2026-09-03T15:16:47.023988Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:47.025 POST api.openai.com/v1/embeddings
+estimator  | 15:16:47.200 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:47.204 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:48.599965Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1393[0m
+estimator  | [2m2026-09-03T15:16:48.600175Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:48.601 POST api.openai.com/v1/embeddings
+estimator  | 15:16:48.799 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:48.809 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:50.141662Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1329[0m
+estimator  | [2m2026-09-03T15:16:50.142061Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:50.142 POST api.openai.com/v1/embeddings
+estimator  | 15:16:50.552 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:50.560 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:51.970033Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1407[0m
+estimator  | [2m2026-09-03T15:16:51.970259Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:51.970 POST api.openai.com/v1/embeddings
+estimator  | 15:16:52.381 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:52.390 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:53.723022Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1329[0m
+estimator  | [2m2026-09-03T15:16:53.723227Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:53.723 POST api.openai.com/v1/embeddings
+estimator  | 15:16:53.944 SELECT chunks.id,…S distance FROM chunks
+estimator  | 15:16:53.948 SELECT chunks.id,…)) AS rank FROM chunks WHERE …
+estimator  | [2m2026-09-03T15:16:55.406828Z[0m [[32m[1minfo     [0m] [1mreranker_scored               [0m [36mmodel[0m=[35mcross-encoder/mmarco-mMiniLMv2-L12-H384-v1[0m [36mpairs[0m=[35m50[0m [36mscore_ms[0m=[35m1457[0m
+estimator  | [2m2026-09-03T15:16:55.407052Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mbudget_searcher[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35msearch_budgets[0m
+estimator  | 15:16:55.407 ROLLBACK;
+estimator  | 15:16:55.420 POST api.openai.com/v1/responses
+estimator  | [2m2026-09-03T15:16:57.377349Z[0m [[32m[1minfo     [0m] [1msupervisor_routed             [0m [36mgoto[0m=[35mestimate_generator[0m [36msource[0m=[35mllm[0m [36mstep[0m=[35m3[0m
+estimator  | [2m2026-09-03T15:16:57.379476Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mestimate_generator[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35mcalculate_estimate[0m
+estimator  | 15:16:57.389 POST api.openai.com/v1/responses
+estimator  | [2m2026-09-03T15:17:01.729331Z[0m [[32m[1minfo     [0m] [1msupervisor_routed             [0m [36mgoto[0m=[35mcoherence_validator[0m [36msource[0m=[35mllm[0m [36mstep[0m=[35m4[0m
+estimator  | [2m2026-09-03T15:17:01.731094Z[0m [[32m[1minfo     [0m] [1magent_action                  [0m [36magent[0m=[35mcoherence_validator[0m [36moutcome[0m=[35mok[0m [36mtool[0m=[35mvalidate_estimate[0m
+estimator  | 15:17:01.742 POST api.openai.com/v1/responses
+estimator  | [2m2026-09-03T15:17:07.007631Z[0m [[32m[1minfo     [0m] [1msupervisor_routed             [0m [36mgoto[0m=[35mhuman_review_gate[0m [36msource[0m=[35mfallback[0m [36mstep[0m=[35m5[0m
+estimator  | [2m2026-09-03T15:17:07.018680Z[0m [[32m[1minfo     [0m] [1msupervisor_estimation_started [0m [36mawaiting_review[0m=[35mTrue[0m [36mthread_id[0m=[35m74b855e4-81ab-4bba-b32c-da68a1abb712[0m
+estimator  | INFO:     172.18.0.1:55054 - "POST /supervisor/estimate HTTP/1.1" 200 OK
+estimator  | INFO:     127.0.0.1:42724 - "GET /health HTTP/1.1" 200 OK
+estimator  | INFO:     172.18.0.1:34056 - "GET /supervisor/estimate/74b855e4-81ab-4bba-b32c-da68a1abb712/state HTTP/1.1" 200 OK
+estimator  | [2m2026-09-03T15:17:13.410062Z[0m [[32m[1minfo     [0m] [1mhuman_review_resumed          [0m [36mdecision[0m=[35m{'decision': 'approve', 'note': 'reviewed - variance expected for a no-precedent domain'}[0m
+estimator  | [2m2026-09-03T15:17:13.412210Z[0m [[32m[1minfo     [0m] [1mestimation_finalized          [0m [36mstatus[0m=[35mvalidated[0m
+estimator  | [2m2026-09-03T15:17:13.428304Z[0m [[32m[1minfo     [0m] [1msupervisor_estimation_resumed [0m [36mdecision[0m=[35mapprove[0m [36mthread_id[0m=[35m74b855e4-81ab-4bba-b32c-da68a1abb712[0m
+estimator  | INFO:     172.18.0.1:34066 - "POST /supervisor/estimate/74b855e4-81ab-4bba-b32c-da68a1abb712/resume HTTP/1.1" 200 OK

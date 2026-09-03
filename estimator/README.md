@@ -434,4 +434,29 @@ Dos hallazgos honestos documentados en [`app/generation/graph/SESSION_13_REPORT.
 
 ---
 
-> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking), la Sesión 11 (citación verificable por línea + evaluación RAGAS), la Sesión 12 (agente manual con tools de búsqueda y cálculo) y la Sesión 13 (flujo como grafo de LangGraph con persistencia y observabilidad; paralelismo con la Send API, manejo de errores avanzado e intervención humana quedan para la Sesión 13 en directo).
+## Sesión 14 — Sistema multi-agente: supervisor, mínimo privilegio, intervención humana
+
+`app/generation/graph/supervisor/` reorganiza el grafo lineal de la Sesión 13 en una topología en estrella: un `supervisor` que decide en runtime (`Command(goto=...)`, construido a mano — sin `create_supervisor`) qué especialista actúa a continuación, cuatro agentes con acceso a como mucho una tool cada uno (`requirements_extractor` ninguna, `budget_searcher` → `search_budgets`, `estimate_generator` → `calculate_estimate`, `coherence_validator` → `validate_estimate`), y una puerta de revisión humana (`interrupt()`) que pausa el grafo solo cuando la estimación no parece fiable.
+
+```bash
+# Arrancar una estimación
+curl -X POST http://localhost:8000/supervisor/estimate \
+  -H "Content-Type: application/json" -d '{"transcript": "..."}'
+# -> {"thread_id": "...", "status": "awaiting_human_review", "pending_review": {"reasons": [...], ...}}
+
+# La pausa persiste en el checkpoint (Postgres) — consultable sin reanudar
+curl http://localhost:8000/supervisor/estimate/<thread_id>/state
+
+# Reanudar con una decisión humana
+curl -X POST http://localhost:8000/supervisor/estimate/<thread_id>/resume \
+  -H "Content-Type: application/json" -d '{"decision": "approve", "note": "..."}'
+# -> {"status": "validated", ...}
+```
+
+Tres señales de disparo de la pausa (basta una, todas deterministas — nunca la confianza que el propio LLM se autoinforma): confianza baja, dispersión alta entre las propias referencias históricas de un componente (`reference_spread_ratio`, nueva en `calculate_estimate`/`validate_estimate` — sin un rango externo con el que comparar, "fuera de rango" se define como "los precedentes se contradicen entre sí"), o ratio de componentes sin precedente por debajo del umbral. `guarded_dispatch` (Nivel 3) hace el mínimo privilegio exigible, no solo documental: comprueba la allowlist antes de ejecutar cualquier tool, y audita cada intento (permitido, denegado o fallido) como evento `structlog` + fila en `agent_contributions`.
+
+Traza real completa (arranque → pausa → persistencia confirmada vía `GET /state` → reanudación → `validated`) sobre `sample_transcript_edge_case.txt`, ejecutada de verdad dentro de Docker, en [`exercises/session-14/`](exercises/session-14/). Dos bugs reales encontrados y arreglados — incluido el mismo bug del reranker singleton por tercera vez en el repo — documentados con honestidad en [`app/generation/graph/supervisor/SESSION_14_REPORT.md`](app/generation/graph/supervisor/SESSION_14_REPORT.md).
+
+---
+
+> Este proyecto forma parte del **Master en AI Engineering** y es la base sobre la que se construye en directo el resto de la Sesión 04 (output estructurado, guardrails, cache semántico), la Sesión 05 (compresión avanzada de memoria con anclas, tier dinámico, patrón Actor-Critic-Boss), la Sesión 07 (embedding pipeline, búsqueda semántica), la Sesión 08 (persistencia pgvector), la Sesión 10 (búsqueda híbrida + reranking), la Sesión 11 (citación verificable por línea + evaluación RAGAS), la Sesión 12 (agente manual con tools de búsqueda y cálculo), la Sesión 13 (flujo como grafo de LangGraph con persistencia y observabilidad) y la Sesión 14 (supervisor/workers + intervención humana; patrón de competición, hardening de sandboxing y testing HITL con más edge cases quedan para la Sesión 14 en directo).

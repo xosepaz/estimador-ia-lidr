@@ -125,7 +125,128 @@ TOOLS = [
         },
         "strict": True,
     },
+    {
+        "type": "function",
+        "name": "validate_estimate",
+        "description": (
+            "Check a calculate_estimate result for internal coherence before it is "
+            "shown to a human. This is a deterministic sanity check, not a second "
+            "opinion on the numbers: it flags unbudgeted components, checks that the "
+            "component breakdown actually sums to the reported total, and computes a "
+            "grounded_ratio (the fraction of components backed by real historical "
+            "references) plus a deterministic confidence score derived from it. Call "
+            "this once, after calculate_estimate, as the last step before finalising "
+            "the estimate."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "estimate": {
+                    "type": "object",
+                    "description": "The exact object calculate_estimate returned.",
+                    "properties": {
+                        "components": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {"type": "string"},
+                                    "reference_count": {"type": "integer"},
+                                    "estimated_hours": {"type": "number"},
+                                    "unbudgeted": {"type": "boolean"},
+                                    "reference_spread_ratio": {"type": "number"},
+                                },
+                                "required": [
+                                    "name",
+                                    "reference_count",
+                                    "estimated_hours",
+                                    "unbudgeted",
+                                    "reference_spread_ratio",
+                                ],
+                                "additionalProperties": False,
+                            },
+                        },
+                        "total_hours": {"type": "number"},
+                    },
+                    "required": ["components", "total_hours"],
+                    "additionalProperties": False,
+                },
+            },
+            "required": ["estimate"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
 ]
+
+# Above this (max-min)/median spread among a component's own historical
+# references, the references disagree with each other too much for their
+# median to be a trustworthy number — "out of historical range" isn't
+# measured against an external band (we don't have one), it's the
+# precedents contradicting themselves.
+MAX_REASONABLE_REFERENCE_SPREAD_RATIO = 1.0
+
+
+def validate_estimate(args: dict[str, Any]) -> dict[str, Any]:
+    """Deterministic coherence check over a calculate_estimate result.
+
+    No LLM call. Reuses the Session 04 idea of guardrails as an explicit,
+    inspectable policy layer rather than trusting the model's own
+    self-reported confidence — everything here is a fact you could recompute
+    by hand from the estimate object alone.
+    """
+    estimate = args["estimate"]
+    components = estimate.get("components", [])
+    issues: list[str] = []
+
+    if not components:
+        return {
+            "valid": False,
+            "issues": ["estimate has no components"],
+            "grounded_ratio": 0.0,
+            "confidence": 0.0,
+            "high_variance_components": [],
+        }
+
+    grounded = [c for c in components if not c["unbudgeted"]]
+    grounded_ratio = len(grounded) / len(components)
+
+    unbudgeted_names = [c["name"] for c in components if c["unbudgeted"]]
+    if unbudgeted_names:
+        issues.append(f"unbudgeted components: {', '.join(unbudgeted_names)}")
+
+    high_variance_names = [
+        c["name"]
+        for c in components
+        if c.get("reference_spread_ratio", 0.0) > MAX_REASONABLE_REFERENCE_SPREAD_RATIO
+    ]
+    if high_variance_names:
+        issues.append(
+            f"historical references disagree too much for: {', '.join(high_variance_names)}"
+        )
+
+    computed_total = round(sum(c["estimated_hours"] for c in components), 1)
+    reported_total = estimate.get("total_hours", 0.0)
+    if abs(computed_total - reported_total) > 0.5:
+        issues.append(
+            f"component hours sum to {computed_total} but total_hours is {reported_total}"
+        )
+
+    if reported_total <= 0:
+        issues.append("total_hours is zero or negative")
+
+    # Confidence is grounded_ratio penalised per issue found — deterministic,
+    # not the LLM's self-reported number, and cheap enough to recompute by
+    # hand from the fields above.
+    confidence = max(0.0, round(grounded_ratio - 0.15 * len(issues), 3))
+
+    return {
+        "valid": not issues,
+        "issues": issues,
+        "grounded_ratio": round(grounded_ratio, 3),
+        "confidence": confidence,
+        "high_variance_components": high_variance_names,
+    }
 
 
 def calculate_estimate(args: dict[str, Any]) -> dict[str, Any]:
@@ -149,12 +270,20 @@ def calculate_estimate(args: dict[str, Any]) -> dict[str, Any]:
             central = statistics.median(refs)
             hours = round(central * (1 + CONTINGENCY_FACTOR), 1)
             unbudgeted = False
+            # How much the references disagree with each other, relative to
+            # their own median — a single reference has nothing to disagree
+            # with, so its spread is 0 by definition, not "perfectly
+            # consistent". Session 14's coherence_validator reads this to
+            # flag components whose "historical precedent" is really just
+            # noise.
+            spread_ratio = round((max(refs) - min(refs)) / central, 3) if len(refs) > 1 else 0.0
         else:
             # No invented number: an unbudgeted component is costed at 0 and
             # flagged, so the agent (or a human reading the result) notices
             # the gap instead of trusting a silently-fabricated hour count.
             hours = 0.0
             unbudgeted = True
+            spread_ratio = 0.0
 
         total += hours
         breakdown.append(
@@ -163,6 +292,7 @@ def calculate_estimate(args: dict[str, Any]) -> dict[str, Any]:
                 "reference_count": len(refs),
                 "estimated_hours": hours,
                 "unbudgeted": unbudgeted,
+                "reference_spread_ratio": spread_ratio,
             }
         )
 

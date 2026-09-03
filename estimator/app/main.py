@@ -9,7 +9,7 @@ from app.config import get_settings
 from app.db.session import get_engine
 from app.embedding_pipeline.router import router as embeddings_router
 from app.generation.graph.checkpointer import close_checkpointer
-from app.routers import estimations, graph_estimation, sessions
+from app.routers import estimations, graph_estimation, sessions, supervisor_estimation
 
 
 def configure_logging() -> None:
@@ -114,6 +114,7 @@ app.include_router(estimations.router)
 app.include_router(sessions.router)
 app.include_router(embeddings_router)
 app.include_router(graph_estimation.router)
+app.include_router(supervisor_estimation.router)
 
 
 @app.get("/health")
